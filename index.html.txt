@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HEALTH CARTEL</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Oxanium:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF6B1A;
+    --orange-light: #FF9A5C;
+    --orange-glow: rgba(255,107,26,0.4);
+    --purple: #8B2FC9;
+    --purple-light: #B06FE8;
+    --purple-glow: rgba(139,47,201,0.4);
+    --gold: #FFD700;
+    --glass-bg: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.15);
+    --glass-border-strong: rgba(255,255,255,0.25);
+    --text: #F0EAF8;
+    --text-dim: rgba(240,234,248,0.6);
+    --bg1: #0D0415;
+    --bg2: #150820;
+    --red: #FF4444;
+    --green: #44FF88;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg1);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== ANIMATED BACKGROUND ===== */
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(139,47,201,0.35) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 80%, rgba(255,107,26,0.3) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 50%, rgba(80,0,120,0.2) 0%, transparent 70%),
+                linear-gradient(135deg, #0D0415 0%, #150820 50%, #0a0a1a 100%);
+  }
+  .bg-canvas::before {
+    content:''; position:absolute; inset:0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(255,255,255,0.03)'/%3E%3C/svg%3E");
+    animation: bgPulse 8s ease-in-out infinite alternate;
+  }
+  @keyframes bgPulse {
+    from { opacity:0.5; } to { opacity:1; }
+  }
+
+  /* Floating orbs */
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px); pointer-events: none; z-index: 0;
+  }
+  .orb1 { width:400px; height:400px; background:rgba(139,47,201,0.2); top:-100px; left:-100px; animation: orbFloat1 12s ease-in-out infinite; }
+  .orb2 { width:350px; height:350px; background:rgba(255,107,26,0.15); bottom:-50px; right:-50px; animation: orbFloat2 10s ease-in-out infinite; }
+  .orb3 { width:250px; height:250px; background:rgba(139,47,201,0.12); top:40%; left:60%; animation: orbFloat3 15s ease-in-out infinite; }
+  @keyframes orbFloat1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(60px,40px) scale(1.1)} }
+  @keyframes orbFloat2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-40px,-60px) scale(1.15)} }
+  @keyframes orbFloat3 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-40px) scale(0.9)} 66%{transform:translate(-30px,30px) scale(1.1)} }
+
+  /* ===== LAYOUT ===== */
+  .app { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; }
+
+  /* ===== HEADER ===== */
+  .header {
+    padding: 20px 30px 16px;
+    background: rgba(13,4,21,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top:0; z-index:100;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .logo-icon {
+    width: 46px; height: 46px;
+    position: relative;
+  }
+  .logo-icon svg { width:100%; height:100%; }
+  .logo-text {
+    display: flex; flex-direction: column;
+  }
+  .logo-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px; letter-spacing: 3px;
+    background: linear-gradient(90deg, var(--orange), var(--purple-light), var(--orange-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 200%; animation: logoShimmer 3s linear infinite;
+  }
+  @keyframes logoShimmer { 0%{background-position:0%} 100%{background-position:200%} }
+  .logo-sub { font-size:10px; letter-spacing:4px; color:var(--text-dim); text-transform:uppercase; }
+  .header-time {
+    font-family:'Oxanium', sans-serif; font-size:13px; color:var(--text-dim);
+    text-align:right;
+  }
+  .header-time .clock { font-size:22px; color:var(--orange-light); font-weight:600; }
+
+  /* ===== NAV TABS ===== */
+  .nav {
+    display: flex; gap: 4px;
+    padding: 12px 20px;
+    background: rgba(10,4,18,0.7);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display:none; }
+  .nav-btn {
+    flex: 1; min-width: 120px;
+    padding: 10px 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    color: var(--text-dim);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    cursor: pointer; transition: all 0.3s ease;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    white-space: nowrap;
+  }
+  .nav-btn .nav-icon { width:22px; height:22px; }
+  .nav-btn:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: var(--orange);
+    color: var(--orange-light);
+    transform: translateY(-1px);
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(255,107,26,0.25), rgba(139,47,201,0.25));
+    border-color: var(--orange);
+    color: var(--orange-light);
+    box-shadow: 0 0 20px var(--orange-glow), inset 0 0 15px rgba(255,107,26,0.1);
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .main { flex:1; padding:20px; max-width:1200px; margin:0 auto; width:100%; }
+  .section { display:none; animation: sectionIn 0.4s ease; }
+  .section.active { display:block; }
+  @keyframes sectionIn { from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:translateY(0)} }
+
+  /* ===== GLASS CARD ===== */
+  .glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  }
+  .glass-card-orange {
+    border-color: rgba(255,107,26,0.3);
+    box-shadow: 0 0 30px rgba(255,107,26,0.08), inset 0 0 30px rgba(255,107,26,0.03);
+  }
+  .glass-card-purple {
+    border-color: rgba(139,47,201,0.3);
+    box-shadow: 0 0 30px rgba(139,47,201,0.08), inset 0 0 30px rgba(139,47,201,0.03);
+  }
+
+  /* ===== SECTION HEADERS ===== */
+  .sec-header {
+    display:flex; align-items:center; gap:14px; margin-bottom:24px;
+  }
+  .sec-header-icon { width:44px; height:44px; flex-shrink:0; }
+  .sec-header-text h2 {
+    font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:2px;
+    background: linear-gradient(90deg, var(--orange), var(--purple-light));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  .sec-header-text p { font-size:13px; color:var(--text-dim); letter-spacing:1px; }
+
+  /* ===== GRID LAYOUTS ===== */
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  @media(max-width:768px) {
+    .grid-2,.grid-3,.grid-4 { grid-template-columns:1fr; }
+  }
+
+  /* ===== SECTION 1: DAILY TRACKER ===== */
+  .daily-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+  .stat-chip {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 16px;
+    text-align:center;
+    position:relative; overflow:hidden;
+    transition: transform 0.2s;
+  }
+  .stat-chip:hover { transform:translateY(-3px); }
+  .stat-chip::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, var(--orange), var(--purple));
+  }
+  .stat-chip .val { font-family:'Oxanium',sans-serif; font-size:28px; font-weight:700; color:var(--orange-light); }
+  .stat-chip .lbl { font-size:11px; color:var(--text-dim); letter-spacing:1.5px; text-transform:uppercase; margin-top:4px; }
+
+  .add-task-bar {
+    display:flex; gap:10px; margin-bottom:20px;
+  }
+  .task-input {
+    flex:1; padding:14px 18px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 14px;
+    color: var(--text); font-family:'Rajdhani',sans-serif; font-size:15px;
+    outline:none; transition: all 0.3s;
+  }
+  .task-input:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 20px var(--orange-glow);
+    background: rgba(255,107,26,0.05);
+  }
+  .task-input::placeholder { color:var(--text-dim); }
+  .btn-add {
+    padding: 14px 24px;
+    background: linear-gradient(135deg, var(--orange), var(--purple));
+    border: none; border-radius: 14px;
+    color:#fff; font-family:'Rajdhani',sans-serif;
+    font-size:14px; font-weight:700; letter-spacing:2px;
+    cursor:pointer; transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .btn-add:hover { transform:scale(1.05); box-shadow:0 0 25px var(--orange-glow); }
+
+  .task-list { display:flex; flex-direction:column; gap:10px; }
+  .task-item {
+    display:flex; align-items:center; gap:14px;
+    padding:14px 18px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    transition: all 0.3s;
+    animation: taskSlide 0.3s ease;
+  }
+  @keyframes taskSlide { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+  .task-item:hover { border-color:var(--orange); background:rgba(255,107,26,0.05); }
+  .task-item.done {
+    opacity:0.5; border-color:var(--green);
+    background:rgba(68,255,136,0.05);
+  }
+  .task-item.done .task-text { text-decoration:line-through; color:var(--text-dim); }
+  .task-check {
+    width:24px; height:24px; border-radius:8px;
+    border:2px solid var(--glass-border-strong);
+    background:transparent; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.3s; flex-shrink:0;
+  }
+  .task-check.checked {
+    background:var(--green); border-color:var(--green);
+    box-shadow: 0 0 12px rgba(68,255,136,0.5);
+  }
+  .task-check svg { width:14px; height:14px; }
+  .task-text { flex:1; font-size:15px; font-weight:500; }
+  .task-priority {
+    padding:3px 10px; border-radius:20px; font-size:11px;
+    font-weight:600; letter-spacing:1px;
+  }
+  .priority-high { background:rgba(255,68,68,0.2); color:#FF8888; border:1px solid rgba(255,68,68,0.3); }
+  .priority-med { background:rgba(255,165,0,0.2); color:#FFB04D; border:1px solid rgba(255,165,0,0.3); }
+  .priority-low { background:rgba(68,255,136,0.2); color:#88FFBB; border:1px solid rgba(68,255,136,0.3); }
+  .task-del {
+    background:none; border:none; color:rgba(255,68,68,0.5);
+    cursor:pointer; font-size:16px; transition:color 0.2s; padding:4px;
+  }
+  .task-del:hover { color:var(--red); }
+  .task-time { font-size:11px; color:var(--text-dim); white-space:nowrap; }
+
+  .priority-select {
+    padding:8px 12px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid var(--glass-border);
+    border-radius:10px; color:var(--text);
+    font-family:'Rajdhani',sans-serif; font-size:13px; outline:none;
+  }
+
+  /* ===== SECTION 2: DISCIPLINE ===== */
+  .disc-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .disc-panel {
+    background:var(--glass-bg);
+    border:1px solid var(--glass-border);
+    border-radius:18px; overflow:hidden;
+  }
+  .disc-panel-head {
+    padding:16px 20px;
+    background:linear-gradient(135deg, rgba(255,107,26,0.15), rgba(139,47,201,0.15));
+    border-bottom:1px solid var(--glass-border);
+    font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px;
+    color:var(--orange-light);
+    display:flex; align-items:center; gap:10px;
+  }
+  .disc-panel-head svg { width:20px; height:20px; }
+  .disc-search {
+    padding:12px 16px;
+    width:100%;
+    background:rgba(255,255,255,0.04);
+    border:none; border-bottom:1px solid var(--glass-border);
+    color:var(--text); font-family:'Rajdhani',sans-serif; font-size:14px; outline:none;
+  }
+  .disc-search::placeholder { color:var(--text-dim); }
+  .disc-list {
+    max-height:400px; overflow-y:auto;
+    scrollbar-width:thin; scrollbar-color:rgba(255,107,26,0.3) transparent;
+  }
+  .disc-item {
+    padding:12px 18px;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    cursor:pointer; transition:all 0.2s;
+    display:flex; align-items:flex-start; gap:10px;
+  }
+  .disc-item:hover { background:rgba(255,107,26,0.08); }
+  .disc-item-name { font-size:14px; font-weight:600; color:var(--text); }
+  .disc-item-meta { font-size:11px; color:var(--text-dim); margin-top:2px; }
+  .disc-item-badge {
+    padding:2px 8px; border-radius:20px; font-size:10px;
+    font-weight:600; white-space:nowrap; flex-shrink:0; margin-top:2px;
+  }
+  .badge-veg { background:rgba(68,200,68,0.2); color:#88EE88; border:1px solid rgba(68,200,68,0.3); }
+  .badge-nonveg { background:rgba(255,68,68,0.2); color:#FF9999; border:1px solid rgba(255,68,68,0.3); }
+  .badge-habit { background:rgba(255,215,0,0.2); color:#FFE066; border:1px solid rgba(255,215,0,0.3); }
+  .badge-discipline { background:rgba(139,47,201,0.2); color:#CC88FF; border:1px solid rgba(139,47,201,0.3); }
+
+  /* ===== SECTION 3: NUTRITION TRACKER ===== */
+  .age-tabs {
+    display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;
+  }
+  .age-tab {
+    padding:8px 18px;
+    border:1px solid var(--glass-border);
+    border-radius:30px; background:var(--glass-bg);
+    color:var(--text-dim); font-family:'Rajdhani',sans-serif;
+    font-size:13px; font-weight:600; letter-spacing:1px; cursor:pointer;
+    transition:all 0.3s;
+  }
+  .age-tab:hover { border-color:var(--purple); color:var(--purple-light); }
+  .age-tab.active {
+    background:linear-gradient(135deg,rgba(139,47,201,0.3),rgba(255,107,26,0.2));
+    border-color:var(--purple); color:var(--purple-light);
+    box-shadow:0 0 15px var(--purple-glow);
+  }
+
+  .nutrition-panels { display:none; }
+  .nutrition-panels.active { display:block; animation:sectionIn 0.3s ease; }
+
+  .nut-overview {
+    display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:20px;
+  }
+  .nut-card {
+    background:var(--glass-bg);
+    border:1px solid var(--glass-border);
+    border-radius:16px; padding:16px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .nut-card-val { font-family:'Oxanium',sans-serif; font-size:22px; font-weight:700; }
+  .nut-card-lbl { font-size:11px; color:var(--text-dim); letter-spacing:1px; margin-top:4px; }
+  .nut-card-unit { font-size:10px; color:var(--text-dim); }
+  .nut-bar { height:4px; border-radius:2px; margin-top:10px; background:rgba(255,255,255,0.1); overflow:hidden; }
+  .nut-bar-fill { height:100%; border-radius:2px; transition:width 1s ease; }
+
+  .food-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px;
+    margin-top:18px;
+  }
+  .food-card {
+    background:var(--glass-bg);
+    border:1px solid var(--glass-border);
+    border-radius:16px; padding:16px;
+    transition:all 0.3s; cursor:pointer;
+    position:relative; overflow:hidden;
+  }
+  .food-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  }
+  .food-card.protein::before { background:linear-gradient(90deg,#FF6B6B,#FF9999); }
+  .food-card.carb::before { background:linear-gradient(90deg,#FFD700,#FFA500); }
+  .food-card.fat::before { background:linear-gradient(90deg,#7C3AED,#A855F7); }
+  .food-card.fiber::before { background:linear-gradient(90deg,#10B981,#34D399); }
+  .food-card.balanced::before { background:linear-gradient(90deg,var(--orange),var(--purple)); }
+  .food-card:hover { transform:translateY(-4px); border-color:var(--orange); box-shadow:0 12px 30px rgba(0,0,0,0.3); }
+  .food-card-name { font-size:15px; font-weight:600; margin-bottom:8px; }
+  .food-card-macros { display:flex; gap:8px; flex-wrap:wrap; }
+  .macro-pill {
+    padding:2px 8px; border-radius:20px; font-size:11px; font-weight:600;
+  }
+  .mp-cal { background:rgba(255,107,26,0.2); color:var(--orange-light); }
+  .mp-pro { background:rgba(255,68,68,0.2); color:#FF9999; }
+  .mp-carb { background:rgba(255,215,0,0.2); color:#FFE066; }
+  .mp-fat { background:rgba(139,47,201,0.2); color:#CC88FF; }
+  .food-card-btn {
+    margin-top:12px; width:100%; padding:8px;
+    background:linear-gradient(135deg,rgba(255,107,26,0.2),rgba(139,47,201,0.2));
+    border:1px solid rgba(255,107,26,0.3);
+    border-radius:8px; color:var(--text);
+    font-family:'Rajdhani',sans-serif; font-size:12px;
+    font-weight:600; letter-spacing:1px; cursor:pointer;
+    transition:all 0.2s;
+  }
+  .food-card-btn:hover { background:linear-gradient(135deg,rgba(255,107,26,0.4),rgba(139,47,201,0.4)); }
+
+  /* ===== SECTION 4: WORKOUT ===== */
+  .workout-tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+  .w-tab {
+    padding:8px 16px;
+    border:1px solid var(--glass-border); border-radius:10px;
+    background:var(--glass-bg); color:var(--text-dim);
+    font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:600;
+    cursor:pointer; transition:all 0.2s; letter-spacing:1px;
+  }
+  .w-tab:hover { border-color:var(--purple); color:var(--purple-light); }
+  .w-tab.active {
+    background:rgba(139,47,201,0.25); border-color:var(--purple);
+    color:var(--purple-light); box-shadow:0 0 12px var(--purple-glow);
+  }
+  .workout-plan { display:none; }
+  .workout-plan.active { display:grid; grid-template-columns:1fr 1fr; gap:14px; animation:sectionIn 0.3s; }
+  .ex-card {
+    background:var(--glass-bg); border:1px solid var(--glass-border);
+    border-radius:14px; padding:16px; transition:all 0.3s;
+  }
+  .ex-card:hover { border-color:var(--purple); transform:translateY(-2px); }
+  .ex-name { font-size:15px; font-weight:600; margin-bottom:6px; color:var(--purple-light); }
+  .ex-detail { font-size:12px; color:var(--text-dim); margin-bottom:10px; }
+  .ex-metrics { display:flex; gap:8px; flex-wrap:wrap; }
+  .ex-metric {
+    padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600;
+    background:rgba(139,47,201,0.15); border:1px solid rgba(139,47,201,0.3);
+    color:var(--purple-light);
+  }
+  .ex-log-btn {
+    margin-top:10px; padding:7px 14px;
+    background:rgba(139,47,201,0.2); border:1px solid rgba(139,47,201,0.4);
+    border-radius:8px; color:var(--purple-light);
+    font-family:'Rajdhani',sans-serif; font-size:12px;
+    font-weight:600; cursor:pointer; transition:all 0.2s;
+  }
+  .ex-log-btn:hover { background:rgba(139,47,201,0.4); }
+
+  .workout-header-strip {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px; background:linear-gradient(135deg,rgba(139,47,201,0.15),rgba(255,107,26,0.1));
+    border:1px solid rgba(139,47,201,0.2); border-radius:16px; margin-bottom:16px;
+  }
+  .workout-streak { font-family:'Oxanium',sans-serif; font-size:32px; font-weight:700; color:var(--purple-light); }
+  .workout-streak-label { font-size:11px; color:var(--text-dim); letter-spacing:1.5px; }
+
+  /* ===== SECTION 5: HISTORY ===== */
+  .history-cal {
+    display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:20px;
+  }
+  .cal-day {
+    aspect-ratio:1; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:600; cursor:pointer;
+    transition:all 0.2s; position:relative;
+  }
+  .cal-day.empty { background:rgba(255,255,255,0.03); color:var(--text-dim); }
+  .cal-day.has-data { background:linear-gradient(135deg,rgba(255,107,26,0.25),rgba(139,47,201,0.2)); border:1px solid rgba(255,107,26,0.3); }
+  .cal-day.today { border:2px solid var(--orange); box-shadow:0 0 15px var(--orange-glow); }
+  .cal-day:hover { transform:scale(1.1); }
+  .cal-header { grid-column:1/-1; display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .cal-dname { text-align:center; font-size:11px; font-weight:600; color:var(--text-dim); letter-spacing:1px; padding:4px 0; }
+
+  .history-log { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
+  .hist-entry {
+    display:flex; align-items:center; gap:14px;
+    padding:14px 18px;
+    background:var(--glass-bg); border:1px solid var(--glass-border);
+    border-radius:14px; transition:all 0.2s;
+  }
+  .hist-entry:hover { border-color:var(--orange); }
+  .hist-date { font-family:'Oxanium',sans-serif; font-size:13px; color:var(--orange-light); font-weight:600; min-width:60px; }
+  .hist-desc { flex:1; font-size:14px; }
+  .hist-score { font-family:'Oxanium',sans-serif; font-size:16px; font-weight:700; }
+  .score-good { color:var(--green); }
+  .score-med { color:var(--gold); }
+  .score-low { color:var(--red); }
+
+  /* Progress ring */
+  .progress-ring-container { display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .progress-ring-val { font-family:'Oxanium',sans-serif; font-size:26px; font-weight:700; color:var(--orange-light); }
+  .progress-ring-lbl { font-size:11px; color:var(--text-dim); letter-spacing:1.5px; }
+
+  /* SVG icons */
+  .pulse-icon { animation: iconPulse 2s ease-in-out infinite; }
+  @keyframes iconPulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.1);opacity:0.85} }
+  .spin-slow { animation: spinSlow 8s linear infinite; }
+  @keyframes spinSlow { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  .bounce-icon { animation: bounceIcon 1.5s ease-in-out infinite; }
+  @keyframes bounceIcon { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+  /* Toast */
+  .toast {
+    position:fixed; bottom:24px; right:24px; z-index:999;
+    padding:14px 22px; border-radius:14px;
+    background:linear-gradient(135deg,rgba(255,107,26,0.9),rgba(139,47,201,0.9));
+    backdrop-filter:blur(20px); color:#fff;
+    font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:600;
+    box-shadow:0 8px 30px rgba(0,0,0,0.4);
+    transform:translateX(200px); opacity:0;
+    transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events:none;
+  }
+  .toast.show { transform:translateX(0); opacity:1; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:rgba(255,107,26,0.3); border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background:rgba(255,107,26,0.5); }
+
+  /* Section title lines */
+  .section-divider {
+    display:flex; align-items:center; gap:12px; margin:20px 0;
+  }
+  .section-divider::before,.section-divider::after {
+    content:''; flex:1; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,107,26,0.3), transparent);
+  }
+  .section-divider span {
+    font-family:'Bebas Neue',sans-serif; font-size:13px; letter-spacing:3px;
+    color:var(--text-dim); white-space:nowrap;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; z-index:200;
+    background:rgba(0,0,0,0.7); backdrop-filter:blur(8px);
+    align-items:center; justify-content:center;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal-box {
+    background:rgba(20,8,35,0.95); backdrop-filter:blur(30px);
+    border:1px solid var(--glass-border-strong); border-radius:24px;
+    padding:28px; max-width:480px; width:90%;
+    animation: modalPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes modalPop { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+  .modal-title {
+    font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px;
+    background:linear-gradient(90deg,var(--orange),var(--purple-light));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    margin-bottom:16px;
+  }
+  .modal-body { font-size:14px; color:var(--text); line-height:1.7; }
+  .modal-close {
+    margin-top:18px; padding:10px 24px;
+    background:linear-gradient(135deg,var(--orange),var(--purple));
+    border:none; border-radius:10px; color:#fff;
+    font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700;
+    cursor:pointer; transition:all 0.2s;
+  }
+  .modal-close:hover { transform:scale(1.05); box-shadow:0 0 20px var(--orange-glow); }
+
+  /* Animated number counter */
+  .counter { transition: all 0.5s ease; }
+
+  /* Water tracker */
+  .water-tracker { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .water-cup {
+    width:36px; height:36px; border-radius:8px; cursor:pointer;
+    border:2px solid rgba(100,180,255,0.3); background:rgba(100,180,255,0.05);
+    transition:all 0.3s; display:flex; align-items:center; justify-content:center;
+  }
+  .water-cup.filled {
+    background:rgba(100,180,255,0.3); border-color:rgba(100,180,255,0.6);
+    box-shadow:0 0 10px rgba(100,180,255,0.3);
+  }
+  .water-cup svg { width:18px; height:18px; }
+
+  @media(max-width:600px) {
+    .daily-stats { grid-template-columns:repeat(2,1fr); }
+    .nut-overview { grid-template-columns:repeat(3,1fr); }
+    .workout-plan.active { grid-template-columns:1fr; }
+    .disc-grid { grid-template-columns:1fr; }
+    .header { padding:14px 16px; }
+    .main { padding:12px; }
+  }
+
+  /* ===== LOGO ANIMATIONS ===== */
+
+  /* Outer ring slow rotation */
+  .logo-ring-outer {
+    transform-origin: 29px 29px;
+    animation: logoRingRotate 12s linear infinite;
+  }
+  @keyframes logoRingRotate {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* Inner circle breathing glow */
+  .logo-breathe {
+    animation: logoBreathe 3s ease-in-out infinite;
+  }
+  @keyframes logoBreathe {
+    0%,100% { opacity:0.3; r:20; }
+    50%      { opacity:0.7; r:22; }
+  }
+
+  /* Brain lobes — gentle wave shimmer */
+  .logo-brain {
+    stroke-dasharray: 120;
+    stroke-dashoffset: 0;
+    animation: logoBrainTrace 4s ease-in-out infinite alternate;
+  }
+  @keyframes logoBrainTrace {
+    0%   { stroke-dashoffset: 0;   opacity: 1;   }
+    50%  { stroke-dashoffset: 20;  opacity: 0.75; }
+    100% { stroke-dashoffset: 0;   opacity: 1;   }
+  }
+
+  /* Stem grows up then resets */
+  .logo-stem {
+    stroke-dasharray: 14;
+    stroke-dashoffset: 14;
+    animation: logoStemGrow 2.5s cubic-bezier(0.4,0,0.2,1) infinite;
+  }
+  @keyframes logoStemGrow {
+    0%   { stroke-dashoffset: 14; }
+    55%  { stroke-dashoffset: 0;  }
+    85%  { stroke-dashoffset: 0;  }
+    100% { stroke-dashoffset: 14; }
+  }
+
+  /* Left leaf unfurl */
+  .logo-leaf-l {
+    transform-origin: 29px 50px;
+    animation: logoLeafL 2.5s cubic-bezier(0.4,0,0.2,1) infinite;
+  }
+  @keyframes logoLeafL {
+    0%,30% { transform: scaleX(0) scaleY(0); opacity:0; }
+    65%    { transform: scaleX(1) scaleY(1); opacity:1; }
+    85%    { transform: scaleX(1) scaleY(1); opacity:1; }
+    100%   { transform: scaleX(0) scaleY(0); opacity:0; }
+  }
+
+  /* Right leaf unfurl (slightly delayed) */
+  .logo-leaf-r {
+    transform-origin: 29px 48px;
+    animation: logoLeafR 2.5s cubic-bezier(0.4,0,0.2,1) infinite;
+    animation-delay: 0.18s;
+  }
+  @keyframes logoLeafR {
+    0%,30% { transform: scaleX(0) scaleY(0); opacity:0; }
+    65%    { transform: scaleX(1) scaleY(1); opacity:1; }
+    85%    { transform: scaleX(1) scaleY(1); opacity:1; }
+    100%   { transform: scaleX(0) scaleY(0); opacity:0; }
+  }
+
+  /* Top bud pop */
+  .logo-bud {
+    transform-origin: 29px 39px;
+    animation: logoBudPop 2.5s cubic-bezier(0.34,1.56,0.64,1) infinite;
+    animation-delay: 0.35s;
+  }
+  @keyframes logoBudPop {
+    0%,35% { transform: scale(0); opacity:0; }
+    65%    { transform: scale(1.15); opacity:1; }
+    75%    { transform: scale(1); opacity:1; }
+    90%    { transform: scale(1); opacity:0.9; }
+    100%   { transform: scale(0); opacity:0; }
+  }
+
+  /* Neural spark dots — staggered ping */
+  .logo-spark {
+    animation: logoSpark 2.4s ease-in-out infinite;
+  }
+  .logo-spark.s1 { animation-delay: 0.0s; }
+  .logo-spark.s2 { animation-delay: 0.4s; }
+  .logo-spark.s3 { animation-delay: 0.8s; }
+  .logo-spark.s4 { animation-delay: 1.2s; }
+  .logo-spark.s5 { animation-delay: 1.6s; }
+  .logo-spark.s6 { animation-delay: 2.0s; }
+  @keyframes logoSpark {
+    0%,100% { r:0.6; opacity:0.2; }
+    40%     { r:2.2; opacity:1;   filter:drop-shadow(0 0 3px currentColor); }
+    60%     { r:1.4; opacity:0.8; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon" style="width:58px;height:58px;position:relative;">
+        <svg id="logoSvg" viewBox="0 0 58 58" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;overflow:visible;">
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF6B1A"/>
+              <stop offset="100%" stop-color="#8B2FC9"/>
+            </linearGradient>
+            <linearGradient id="lg2" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#FF6B1A"/>
+              <stop offset="100%" stop-color="#FFD700"/>
+            </linearGradient>
+            <linearGradient id="lg3" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#44FF88"/>
+              <stop offset="100%" stop-color="#00DDAA"/>
+            </linearGradient>
+            <filter id="glow1">
+              <feGaussianBlur stdDeviation="2.5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glow2">
+              <feGaussianBlur stdDeviation="1.5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- ── OUTER RING (rotating) ── -->
+          <circle class="logo-ring-outer" cx="29" cy="29" r="27" fill="none"
+            stroke="url(#lg1)" stroke-width="1.2" stroke-dasharray="5 3" opacity="0.6"/>
+
+          <!-- ── INNER GLOW CIRCLE ── -->
+          <circle cx="29" cy="29" r="20" fill="rgba(139,47,201,0.08)" class="logo-breathe"/>
+          <circle cx="29" cy="29" r="20" fill="none" stroke="url(#lg1)" stroke-width="1.5" opacity="0.4"/>
+
+          <!-- ══════════════════════════════════
+               BRAIN (left lobe + right lobe)
+          ══════════════════════════════════ -->
+          <!-- Left lobe -->
+          <path class="logo-brain"
+            d="M29 18
+               C29 18 24 17 21 19
+               C18 21 17 24 18 27
+               C17 29 16 31 17 33
+               C18 35 20 36 22 35.5
+               C23 37 25 38 27 37.5
+               C28 38.5 29 38 29 38"
+            fill="none" stroke="url(#lg1)" stroke-width="2.2" stroke-linecap="round" filter="url(#glow2)"/>
+          <!-- Left lobe inner fold -->
+          <path class="logo-brain"
+            d="M21 23 C20 26 21 29 22 31"
+            fill="none" stroke="#FF6B1A" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+          <path class="logo-brain"
+            d="M19 28 C20 30 22 33 23 34"
+            fill="none" stroke="#FF9A5C" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+
+          <!-- Right lobe -->
+          <path class="logo-brain"
+            d="M29 18
+               C29 18 34 17 37 19
+               C40 21 41 24 40 27
+               C41 29 42 31 41 33
+               C40 35 38 36 36 35.5
+               C35 37 33 38 31 37.5
+               C30 38.5 29 38 29 38"
+            fill="none" stroke="url(#lg1)" stroke-width="2.2" stroke-linecap="round" filter="url(#glow2)"/>
+          <!-- Right lobe inner fold -->
+          <path class="logo-brain"
+            d="M37 23 C38 26 37 29 36 31"
+            fill="none" stroke="#8B2FC9" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+          <path class="logo-brain"
+            d="M39 28 C38 30 36 33 35 34"
+            fill="none" stroke="#B06FE8" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+
+          <!-- Brain stem -->
+          <line x1="29" y1="38" x2="29" y2="42" stroke="url(#lg1)" stroke-width="2" stroke-linecap="round"/>
+
+          <!-- ══════════════════════════════════
+               GROWING PLANT (from base)
+          ══════════════════════════════════ -->
+          <!-- Main stem growing up -->
+          <line class="logo-stem" x1="29" y1="54" x2="29" y2="42"
+            stroke="url(#lg3)" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- Ground line -->
+          <line x1="23" y1="54" x2="35" y2="54" stroke="url(#lg2)" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+
+          <!-- Left leaf -->
+          <path class="logo-leaf-l"
+            d="M29 50 C27 49 24 48 23 46 C22 44 24 42 26 43 C27.5 43.5 28.5 45 29 47"
+            fill="rgba(68,255,136,0.25)" stroke="url(#lg3)" stroke-width="1.5" stroke-linecap="round" filter="url(#glow2)"/>
+
+          <!-- Right leaf -->
+          <path class="logo-leaf-r"
+            d="M29 48 C31 47 34 46 35 44 C36 42 34 40 32 41 C30.5 41.5 29.5 43 29 45"
+            fill="rgba(68,255,136,0.25)" stroke="url(#lg3)" stroke-width="1.5" stroke-linecap="round" filter="url(#glow2)"/>
+
+          <!-- Top bud / sprout -->
+          <path class="logo-bud"
+            d="M29 42 C29 42 27 40 27 38.5 C27 37.5 28 37 29 37.5 C30 37 31 37.5 31 38.5 C31 40 29 42 29 42Z"
+            fill="url(#lg3)" opacity="0.9" filter="url(#glow2)"/>
+
+          <!-- ── NEURAL SPARK DOTS (pulse) ── -->
+          <circle class="logo-spark s1" cx="21" cy="25" r="1.2" fill="#FF6B1A"/>
+          <circle class="logo-spark s2" cx="37" cy="25" r="1.2" fill="#8B2FC9"/>
+          <circle class="logo-spark s3" cx="19" cy="31" r="1" fill="#FFD700"/>
+          <circle class="logo-spark s4" cx="39" cy="31" r="1" fill="#FF9A5C"/>
+          <circle class="logo-spark s5" cx="25" cy="36" r="0.9" fill="#44FF88"/>
+          <circle class="logo-spark s6" cx="33" cy="36" r="0.9" fill="#44FF88"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <div class="logo-title">HEALTH CARTEL</div>
+        <div class="logo-sub">Elite Wellness System</div>
+      </div>
+    </div>
+    <div class="header-time">
+      <div class="clock" id="clock">00:00:00</div>
+      <div id="dateStr" style="font-size:11px;letter-spacing:1.5px;"></div>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showSection('daily')">
+      <svg class="nav-icon bounce-icon" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="4" width="18" height="18" rx="3" stroke="#FF9A5C" stroke-width="2"/>
+        <path d="M8 2v4M16 2v4M3 10h18" stroke="#FF9A5C" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="8" cy="15" r="1.5" fill="#FF6B1A"/>
+        <circle cx="12" cy="15" r="1.5" fill="#FF6B1A"/>
+        <circle cx="16" cy="15" r="1.5" fill="#FF6B1A"/>
+      </svg>
+      G R I N D
+    </button>
+    <button class="nav-btn" onclick="showSection('discipline')">
+      <svg class="nav-icon pulse-icon" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="#B06FE8" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="12" cy="12" r="3" fill="#8B2FC9" opacity="0.5"/>
+      </svg>
+      C O D E X
+    </button>
+    <button class="nav-btn" onclick="showSection('nutrition')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" style="animation:spinSlow 8s linear infinite">
+        <circle cx="12" cy="12" r="9" stroke="#FF9A5C" stroke-width="2"/>
+        <path d="M12 7v5l3 3" stroke="#FF6B1A" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="2" fill="#FF6B1A"/>
+        <path d="M7 3.5C5 5 4 7 4 9" stroke="#8B2FC9" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M17 3.5C19 5 20 7 20 9" stroke="#8B2FC9" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      F U E L
+    </button>
+    <button class="nav-btn" onclick="showSection('workout')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="10" width="4" height="4" rx="1" fill="#B06FE8" class="pulse-icon"/>
+        <rect x="18" y="10" width="4" height="4" rx="1" fill="#B06FE8" class="pulse-icon"/>
+        <rect x="6" y="8" width="3" height="8" rx="1.5" fill="#8B2FC9"/>
+        <rect x="15" y="8" width="3" height="8" rx="1.5" fill="#8B2FC9"/>
+        <rect x="9" y="6" width="6" height="12" rx="2" fill="none" stroke="#FF6B1A" stroke-width="2"/>
+      </svg>
+      I R O N
+    </button>
+    <button class="nav-btn" onclick="showSection('history')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" stroke="#FFD700" stroke-width="2"/>
+        <path d="M12 7v5l-3 3" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M3 12H1M23 12h-2M12 1V3M12 21v2" stroke="#FFD700" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+      V A U L T
+    </button>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ========= SECTION 1: DAILY TRACKER ========= -->
+    <section class="section active" id="sec-daily">
+      <div class="sec-header">
+        <div class="sec-header-icon">
+          <svg viewBox="0 0 44 44" fill="none">
+            <defs><linearGradient id="dlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF6B1A"/><stop offset="100%" stop-color="#8B2FC9"/></linearGradient></defs>
+            <rect x="4" y="6" width="36" height="34" rx="6" fill="none" stroke="url(#dlg)" stroke-width="2"/>
+            <rect x="9" y="2" width="4" height="8" rx="2" fill="#FF6B1A"/>
+            <rect x="31" y="2" width="4" height="8" rx="2" fill="#8B2FC9"/>
+            <line x1="4" y1="16" x2="40" y2="16" stroke="url(#dlg)" stroke-width="1.5" opacity="0.5"/>
+            <rect x="10" y="22" width="8" height="2" rx="1" fill="#FF9A5C"/>
+            <rect x="10" y="27" width="12" height="2" rx="1" fill="#FF9A5C" opacity="0.6"/>
+            <rect x="10" y="32" width="6" height="2" rx="1" fill="#FF9A5C" opacity="0.4"/>
+            <circle cx="30" cy="27" r="6" fill="none" stroke="#8B2FC9" stroke-width="2"/>
+            <path d="M27 27 L29.5 29.5 L33 25" stroke="#8B2FC9" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="sec-header-text">
+          <h2>DAILY GRIND</h2>
+          <p>Own the day — mission by mission</p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="daily-stats">
+        <div class="stat-chip">
+          <div class="val counter" id="stat-total">0</div>
+          <div class="lbl">Total Tasks</div>
+        </div>
+        <div class="stat-chip">
+          <div class="val counter" id="stat-done" style="color:#44FF88">0</div>
+          <div class="lbl">Completed</div>
+        </div>
+        <div class="stat-chip">
+          <div class="val counter" id="stat-pct" style="color:#FFD700">0%</div>
+          <div class="lbl">Progress</div>
+        </div>
+        <div class="stat-chip">
+          <div class="val counter" id="stat-streak" style="color:#FF6B1A">0🔥</div>
+          <div class="lbl">Day Streak</div>
+        </div>
+      </div>
+
+      <!-- Water Tracker -->
+      <div class="glass-card glass-card-orange" style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="bounce-icon">
+            <path d="M12 2C12 2 5 10 5 15C5 18.866 8.134 22 12 22C15.866 22 19 18.866 19 15C19 10 12 2 12 2Z" fill="rgba(100,180,255,0.3)" stroke="#64B4FF" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M8 16C8 16 9 18 12 18" stroke="#64B4FF" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span style="font-family:'Rajdhani';font-size:15px;font-weight:600;letter-spacing:1px;">DAILY WATER INTAKE <span style="color:var(--text-dim);font-size:12px;">(1 cup = 250ml · Target: 8 cups)</span></span>
+          <span id="waterCount" style="font-family:'Oxanium';font-size:18px;font-weight:700;color:#64B4FF;margin-left:auto;">0/8</span>
+        </div>
+        <div class="water-tracker" id="waterTracker"></div>
+      </div>
+
+      <!-- Add Task -->
+      <div class="glass-card glass-card-orange" style="margin-bottom:16px;">
+        <div style="font-family:'Bebas Neue';font-size:16px;letter-spacing:2px;color:var(--orange-light);margin-bottom:12px;">ADD NEW TASK</div>
+        <div class="add-task-bar">
+          <input class="task-input" id="taskInput" type="text" placeholder="What will you conquer today?..." onkeydown="if(event.key==='Enter')addTask()">
+          <select class="priority-select" id="taskPriority">
+            <option value="high">🔴 High</option>
+            <option value="med" selected>🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+          <button class="btn-add" onclick="addTask()">+ ADD TASK</button>
+        </div>
+      </div>
+
+      <!-- Task List -->
+      <div class="glass-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <div style="font-family:'Bebas Neue';font-size:16px;letter-spacing:2px;color:var(--orange-light);">TODAY'S MISSION LIST</div>
+          <button onclick="clearDone()" style="padding:6px 14px;background:rgba(255,68,68,0.15);border:1px solid rgba(255,68,68,0.3);border-radius:8px;color:#FF8888;font-family:'Rajdhani';font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(255,68,68,0.25)'" onmouseout="this.style.background='rgba(255,68,68,0.15)'">Clear Done</button>
+        </div>
+        <div class="task-list" id="taskList">
+          <div style="text-align:center;padding:30px;color:var(--text-dim);font-size:14px;">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" style="margin:0 auto 12px;display:block;opacity:0.4">
+              <rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2"/>
+              <path d="M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            No tasks yet — add your first mission above
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= SECTION 2: DISCIPLINE & NUTRITION SOLUTION ========= -->
+    <section class="section" id="sec-discipline">
+      <div class="sec-header">
+        <div class="sec-header-icon">
+          <svg viewBox="0 0 44 44" fill="none">
+            <defs><linearGradient id="dlg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFD700"/><stop offset="100%" stop-color="#8B2FC9"/></linearGradient></defs>
+            <polygon points="22,2 42,14 42,30 22,42 2,30 2,14" fill="none" stroke="url(#dlg2)" stroke-width="2"/>
+            <path d="M22 10 L26 18 L35 19.5 L28.5 25.5 L30 35 L22 30.5 L14 35 L15.5 25.5 L9 19.5 L18 18 Z" fill="url(#dlg2)" opacity="0.8"/>
+          </svg>
+        </div>
+        <div class="sec-header-text">
+          <h2>CARTEL CODE</h2>
+          <p>BD & Indian food vault · Elite discipline habits</p>
+        </div>
+      </div>
+
+      <div class="disc-grid">
+        <!-- Food Panel -->
+        <div class="disc-panel">
+          <div class="disc-panel-head">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="rgba(255,107,26,0.3)" stroke="#FF9A5C" stroke-width="1.5"/>
+              <path d="M8 12c0-2.2 1.8-4 4-4s4 1.8 4 4-1.8 4-4 4-4-1.8-4-4z" fill="#FF9A5C"/>
+            </svg>
+            BD & INDIAN FOOD DATABASE
+          </div>
+          <input class="disc-search" id="foodSearch" type="text" placeholder="Search food (e.g. dal, chicken, biryani...)" oninput="filterFoods()">
+          <div class="disc-list" id="foodList"></div>
+        </div>
+
+        <!-- Habit Panel -->
+        <div class="disc-panel">
+          <div class="disc-panel-head" style="color:var(--purple-light);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="rgba(139,47,201,0.4)" stroke="#B06FE8" stroke-width="1.5"/>
+            </svg>
+            DAILY DISCIPLINE HABITS
+          </div>
+          <input class="disc-search" id="habitSearch" type="text" placeholder="Search habits (e.g. meditation, reading...)" oninput="filterHabits()">
+          <div class="disc-list" id="habitList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= SECTION 3: NUTRITION TRACKER ========= -->
+    <section class="section" id="sec-nutrition">
+      <div class="sec-header">
+        <div class="sec-header-icon">
+          <svg viewBox="0 0 44 44" fill="none">
+            <defs><linearGradient id="nlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF6B1A"/><stop offset="100%" stop-color="#8B2FC9"/></linearGradient></defs>
+            <circle cx="22" cy="22" r="18" fill="none" stroke="url(#nlg)" stroke-width="2"/>
+            <path d="M22 10 C14 10 10 16 10 22 C10 28 14 34 22 34" stroke="#FF6B1A" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M22 10 C30 10 34 16 34 22 C34 28 30 34 22 34" stroke="#8B2FC9" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="22" cy="22" r="4" fill="url(#nlg)"/>
+            <path d="M22 2 L22 8 M22 36 L22 42 M2 22 L8 22 M36 22 L42 22" stroke="url(#nlg)" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="sec-header-text">
+          <h2>FUEL LAB</h2>
+          <p>Age-specific macros · Protein & calorie intelligence</p>
+        </div>
+      </div>
+
+      <!-- Age Group Tabs -->
+      <div style="font-size:12px;color:var(--text-dim);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase;">Select Your Age Group:</div>
+      <div class="age-tabs" id="ageTabs">
+        <button class="age-tab" onclick="setAge(0)" data-idx="0">10 – 15 yrs</button>
+        <button class="age-tab" onclick="setAge(1)" data-idx="1">15 – 20 yrs</button>
+        <button class="age-tab active" onclick="setAge(2)" data-idx="2">20 – 25 yrs</button>
+        <button class="age-tab" onclick="setAge(3)" data-idx="3">25 – 30 yrs</button>
+        <button class="age-tab" onclick="setAge(4)" data-idx="4">30 – 35 yrs</button>
+        <button class="age-tab" onclick="setAge(5)" data-idx="5">35 – 40 yrs</button>
+        <button class="age-tab" onclick="setAge(6)" data-idx="6">40 – 45 yrs</button>
+      </div>
+
+      <div id="nutPanels"></div>
+    </section>
+
+    <!-- ========= SECTION 4: WORKOUT TRACKER ========= -->
+    <section class="section" id="sec-workout">
+      <div class="sec-header">
+        <div class="sec-header-icon">
+          <svg viewBox="0 0 44 44" fill="none">
+            <defs><linearGradient id="wlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8B2FC9"/><stop offset="100%" stop-color="#FF6B1A"/></linearGradient></defs>
+            <rect x="1" y="18" width="8" height="8" rx="2" fill="none" stroke="url(#wlg)" stroke-width="2"/>
+            <rect x="35" y="18" width="8" height="8" rx="2" fill="none" stroke="url(#wlg)" stroke-width="2"/>
+            <rect x="9" y="15" width="6" height="14" rx="3" fill="url(#wlg)" opacity="0.8"/>
+            <rect x="29" y="15" width="6" height="14" rx="3" fill="url(#wlg)" opacity="0.8"/>
+            <rect x="15" y="12" width="14" height="20" rx="4" fill="none" stroke="url(#wlg)" stroke-width="2.5"/>
+            <circle cx="22" cy="22" r="3" fill="#FF6B1A"/>
+          </svg>
+        </div>
+        <div class="sec-header-text">
+          <h2>IRON ZONE</h2>
+          <p>Structured training plans · Log every rep</p>
+        </div>
+      </div>
+
+      <!-- Streak Banner -->
+      <div class="workout-header-strip">
+        <div>
+          <div class="workout-streak" id="workoutStreak">0</div>
+          <div class="workout-streak-label">DAY STREAK</div>
+        </div>
+        <div style="text-align:center;">
+          <svg width="50" height="50" viewBox="0 0 50 50" fill="none" class="pulse-icon">
+            <circle cx="25" cy="25" r="22" fill="none" stroke="rgba(139,47,201,0.4)" stroke-width="3"/>
+            <circle cx="25" cy="25" r="16" fill="none" stroke="rgba(255,107,26,0.4)" stroke-width="2"/>
+            <path d="M25 12 L28.5 19.5 L37 20.8 L31 26.5 L32.5 35 L25 31 L17.5 35 L19 26.5 L13 20.8 L21.5 19.5 Z" fill="url(#wlg)" opacity="0.9"/>
+          </svg>
+          <div style="font-size:10px;color:var(--text-dim);letter-spacing:1.5px;margin-top:4px;">PERFORMANCE</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="workout-streak" id="totalWorkouts" style="color:var(--orange-light);">0</div>
+          <div class="workout-streak-label">TOTAL LOGGED</div>
+        </div>
+      </div>
+
+      <!-- Workout Category Tabs -->
+      <div class="workout-tabs" id="workoutTabs">
+        <button class="w-tab active" onclick="setWorkoutPlan(0)">Beginner</button>
+        <button class="w-tab" onclick="setWorkoutPlan(1)">Intermediate</button>
+        <button class="w-tab" onclick="setWorkoutPlan(2)">Advanced</button>
+        <button class="w-tab" onclick="setWorkoutPlan(3)">Cardio</button>
+        <button class="w-tab" onclick="setWorkoutPlan(4)">Yoga & Flex</button>
+      </div>
+
+      <div id="workoutPlanContainer"></div>
+    </section>
+
+    <!-- ========= SECTION 5: HISTORY ========= -->
+    <section class="section" id="sec-history">
+      <div class="sec-header">
+        <div class="sec-header-icon">
+          <svg viewBox="0 0 44 44" fill="none">
+            <defs><linearGradient id="hlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFD700"/><stop offset="100%" stop-color="#FF6B1A"/></linearGradient></defs>
+            <circle cx="22" cy="22" r="18" fill="none" stroke="url(#hlg)" stroke-width="2"/>
+            <path d="M22 10 V22 L30 28" stroke="#FFD700" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="22" cy="22" r="2.5" fill="#FFD700"/>
+            <path d="M4 22 L8 22 M36 22 L40 22 M22 4 L22 8 M22 36 L22 40" stroke="url(#hlg)" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="sec-header-text">
+          <h2>WAR LOG</h2>
+          <p>Every rep, every meal, every win — recorded</p>
+        </div>
+      </div>
+
+      <!-- Summary Stats Row -->
+      <div class="daily-stats" style="margin-bottom:16px;">
+        <div class="stat-chip">
+          <div class="val" id="hstat-tasks" style="color:var(--orange-light);">0</div>
+          <div class="lbl">Tasks Done</div>
+        </div>
+        <div class="stat-chip">
+          <div class="val" id="hstat-workouts" style="color:var(--purple-light);">0</div>
+          <div class="lbl">Workouts Logged</div>
+        </div>
+        <div class="stat-chip">
+          <div class="val" id="hstat-foods" style="color:#44FF88;">0</div>
+          <div class="lbl">Foods Tracked</div>
+        </div>
+        <div class="stat-chip">
+          <div class="val" id="hstat-streak" style="color:#FFD700;">0</div>
+          <div class="lbl">Day Streak</div>
+        </div>
+      </div>
+
+      <!-- Calendar -->
+      <div class="glass-card glass-card-purple" style="margin-bottom:16px;">
+        <div style="font-family:'Bebas Neue';font-size:16px;letter-spacing:2px;color:var(--purple-light);margin-bottom:16px;" id="calTitle">MARCH 2025</div>
+        <div id="miniCalendar"></div>
+      </div>
+
+      <!-- History Log -->
+      <div class="glass-card">
+        <div style="font-family:'Bebas Neue';font-size:16px;letter-spacing:2px;color:var(--orange-light);margin-bottom:16px;">ACTIVITY LOG</div>
+        <div class="history-log" id="historyLog">
+          <div style="text-align:center;padding:24px;color:var(--text-dim);font-size:14px;">
+            Complete tasks and workouts to build your history.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title" id="modalTitle">Food Detail</div>
+    <div class="modal-body" id="modalBody"></div>
+    <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')">CLOSE</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const FOODS = [
+  // BANGLADESHI FOODS
+  {n:"Kichuri (Dal Khichuri)",cal:280,pro:10,carb:45,fat:7,type:"veg",origin:"BD",desc:"Comfort rice-lentil dish, great for energy and gut health"},
+  {n:"Hilsa Fish Curry",cal:320,pro:28,carb:5,fat:18,type:"non-veg",origin:"BD",desc:"Rich omega-3 fish, excellent for brain and heart health"},
+  {n:"Shorshe Ilish",cal:340,pro:30,carb:4,fat:20,type:"non-veg",origin:"BD",desc:"Mustard hilsa – premium protein with healthy fats"},
+  {n:"Dal Bhaat",cal:260,pro:12,carb:48,fat:4,type:"veg",origin:"BD",desc:"Classic lentil rice – complete amino acid profile"},
+  {n:"Begun Bhaji",cal:90,pro:2,carb:12,fat:4,type:"veg",origin:"BD",desc:"Fried eggplant – antioxidant rich"},
+  {n:"Aloo Bharta",cal:120,pro:3,carb:22,fat:3,type:"veg",origin:"BD",desc:"Mashed potato with mustard – filling and energizing"},
+  {n:"Shrimp Bhuna",cal:200,pro:22,carb:6,fat:9,type:"non-veg",origin:"BD",desc:"Dry shrimp curry – high protein, low carb"},
+  {n:"Chicken Rezala",cal:310,pro:28,carb:8,fat:18,type:"non-veg",origin:"BD",desc:"Creamy white chicken curry – Mughal-inspired"},
+  {n:"Bhuna Khichuri",cal:300,pro:11,carb:46,fat:9,type:"veg",origin:"BD",desc:"Roasted lentil rice with spices"},
+  {n:"Panta Bhat",cal:100,pro:2,carb:21,fat:0.5,type:"veg",origin:"BD",desc:"Fermented rice water – probiotic powerhouse"},
+  {n:"Korola Bhaji",cal:45,pro:1.5,carb:6,fat:2,type:"veg",origin:"BD",desc:"Bitter gourd – controls blood sugar"},
+  {n:"Mustard Fish Curry",cal:280,pro:26,carb:4,fat:16,type:"non-veg",origin:"BD",desc:"River fish in mustard gravy – heart healthy"},
+  {n:"Lau Ghonto",cal:80,pro:2,carb:14,fat:2,type:"veg",origin:"BD",desc:"Bottle gourd stir fry – hydrating and light"},
+  {n:"Chingri Malaikari",cal:290,pro:24,carb:10,fat:16,type:"non-veg",origin:"BD",desc:"Prawn in coconut milk – premium coastal dish"},
+  {n:"Alu Posto",cal:150,pro:3,carb:20,fat:7,type:"veg",origin:"BD",desc:"Potato in poppy seed – calcium and minerals"},
+  {n:"Mochar Ghonto",cal:120,pro:4,carb:18,fat:5,type:"veg",origin:"BD",desc:"Banana flower curry – iron and fiber rich"},
+  {n:"Saag (Spinach)",cal:55,pro:5,carb:5,fat:1.5,type:"veg",origin:"BD",desc:"Iron powerhouse – essential for blood health"},
+  {n:"Rui Macher Jhol",cal:240,pro:25,carb:5,fat:12,type:"non-veg",origin:"BD",desc:"Rohu fish curry – high protein river fish"},
+  {n:"Catla Fish Curry",cal:230,pro:24,carb:5,fat:11,type:"non-veg",origin:"BD",desc:"Catla carp – lean protein source"},
+  {n:"Mutton Curry (BD)",cal:380,pro:32,carb:6,fat:24,type:"non-veg",origin:"BD",desc:"Slow-cooked mutton – iron and zinc rich"},
+  {n:"Beef Kala Bhuna",cal:420,pro:35,carb:8,fat:26,type:"non-veg",origin:"BD",desc:"Chittagong-style dry beef – intense flavour, high protein"},
+  {n:"Pui Saag Bhaji",cal:60,pro:4,carb:7,fat:2,type:"veg",origin:"BD",desc:"Malabar spinach – loaded with vitamins A & C"},
+  {n:"Danta Bhaji",cal:50,pro:3,carb:6,fat:1.5,type:"veg",origin:"BD",desc:"Amaranth leaves – iron and calcium"},
+  {n:"Fulkopir Roast",cal:140,pro:5,carb:16,fat:6,type:"veg",origin:"BD",desc:"Roasted cauliflower – Vitamin C and fiber"},
+  {n:"Lentil Soup (Masoor Dal)",cal:180,pro:11,carb:28,fat:3,type:"veg",origin:"BD",desc:"Red lentil soup – complete plant protein"},
+  {n:"Cholar Dal",cal:200,pro:10,carb:32,fat:5,type:"veg",origin:"BD",desc:"Bengal gram dal – festive and nutritious"},
+  {n:"Mung Dal",cal:170,pro:12,carb:28,fat:2,type:"veg",origin:"BD",desc:"Green moong – easiest to digest lentil"},
+  {n:"Biryani (BD Style)",cal:520,pro:28,carb:62,fat:18,type:"non-veg",origin:"BD",desc:"Celebratory rice – full meal in one"},
+  {n:"Tehari",cal:460,pro:22,carb:58,fat:15,type:"non-veg",origin:"BD",desc:"Yellow beef rice – street food classic"},
+  {n:"Paratha",cal:220,pro:5,carb:32,fat:9,type:"veg",origin:"BD",desc:"Layered flatbread – satisfying and versatile"},
+  {n:"Luchi",cal:180,pro:4,carb:26,fat:8,type:"veg",origin:"BD",desc:"Puffed deep-fried bread – festive staple"},
+  {n:"Halua (Suji)",cal:280,pro:5,carb:44,fat:10,type:"veg",origin:"BD",desc:"Semolina pudding – quick energy"},
+  {n:"Payesh (Rice Kheer)",cal:240,pro:7,carb:38,fat:8,type:"veg",origin:"BD",desc:"Rice pudding with milk – calcium-rich dessert"},
+  {n:"Doi (Yogurt)",cal:100,pro:8,carb:11,fat:3.5,type:"veg",origin:"BD",desc:"Plain yogurt – probiotics and protein"},
+  {n:"Lassi (Mango)",cal:180,pro:6,carb:32,fat:4,type:"veg",origin:"BD",desc:"Mango yogurt drink – vitamins and cool energy"},
+  {n:"Cha (Milk Tea)",cal:60,pro:2,carb:8,fat:2,type:"veg",origin:"BD",desc:"Bangladeshi tea – focus and warmth"},
+  {n:"Bhapa Pitha",cal:200,pro:4,carb:36,fat:5,type:"veg",origin:"BD",desc:"Steamed rice cake – traditional winter food"},
+  {n:"Chitoi Pitha",cal:160,pro:4,carb:30,fat:3,type:"veg",origin:"BD",desc:"Rice crepe – light and wholesome"},
+  {n:"Piyaju",cal:160,pro:7,carb:20,fat:6,type:"veg",origin:"BD",desc:"Lentil fritter – street food protein boost"},
+  {n:"Beguni",cal:140,pro:2,carb:18,fat:6,type:"veg",origin:"BD",desc:"Batter-fried eggplant – popular snack"},
+  {n:"Jackfruit Curry",cal:150,pro:4,carb:24,fat:5,type:"veg",origin:"BD",desc:"Kathal – meat alternative, fiber rich"},
+  {n:"Papaya Salad (Green)",cal:60,pro:1,carb:12,fat:1,type:"veg",origin:"BD",desc:"Digestive enzyme-rich raw papaya"},
+  {n:"Achar (Mixed Pickle)",cal:45,pro:0.5,carb:8,fat:1.5,type:"veg",origin:"BD",desc:"Fermented condiment – gut health"},
+  {n:"Singaras (Samosa BD)",cal:220,pro:5,carb:28,fat:10,type:"veg",origin:"BD",desc:"Crispy potato pastry – popular snack"},
+  {n:"Jilapi",cal:350,pro:3,carb:58,fat:12,type:"veg",origin:"BD",desc:"Fried sugar syrup sweet – instant energy"},
+  {n:"Mishti Doi",cal:160,pro:7,carb:26,fat:4,type:"veg",origin:"BD",desc:"Sweetened curd – calcium and probiotics"},
+  {n:"Rosogolla",cal:130,pro:5,carb:22,fat:3,type:"veg",origin:"BD",desc:"Soft cheese balls in syrup"},
+  {n:"Chomchom",cal:140,pro:5,carb:24,fat:4,type:"veg",origin:"BD",desc:"Cylindrical milk sweet – protein dessert"},
+  {n:"Semai (Vermicelli)",cal:300,pro:8,carb:50,fat:8,type:"veg",origin:"BD",desc:"Festive milk vermicelli – Eid special"},
+  {n:"Firni",cal:190,pro:6,carb:30,fat:6,type:"veg",origin:"BD",desc:"Ground rice pudding – calcium-rich"},
+  // INDIAN FOODS (next 50+)
+  {n:"Chicken Tikka Masala",cal:350,pro:30,carb:15,fat:18,type:"non-veg",origin:"IND",desc:"Creamy tomato chicken – protein powerhouse"},
+  {n:"Palak Paneer",cal:280,pro:14,carb:12,fat:18,type:"veg",origin:"IND",desc:"Spinach cottage cheese – iron + calcium"},
+  {n:"Dal Makhani",cal:320,pro:13,carb:38,fat:14,type:"veg",origin:"IND",desc:"Creamy black lentil – slow cook nutrition"},
+  {n:"Butter Chicken",cal:390,pro:32,carb:12,fat:22,type:"non-veg",origin:"IND",desc:"Murgh makhani – Delhi classic"},
+  {n:"Chana Masala",cal:240,pro:13,carb:38,fat:6,type:"veg",origin:"IND",desc:"Chickpea curry – plant protein king"},
+  {n:"Rajma Chawal",cal:380,pro:14,carb:60,fat:8,type:"veg",origin:"IND",desc:"Kidney beans rice – complete protein meal"},
+  {n:"Aloo Gobi",cal:160,pro:5,carb:24,fat:6,type:"veg",origin:"IND",desc:"Potato cauliflower – digestive and light"},
+  {n:"Sambar",cal:120,pro:7,carb:18,fat:3,type:"veg",origin:"IND",desc:"South Indian lentil soup – Vitamin C boost"},
+  {n:"Idli Sambar",cal:220,pro:9,carb:38,fat:4,type:"veg",origin:"IND",desc:"Fermented rice cake – probiotic breakfast"},
+  {n:"Dosa (Plain)",cal:170,pro:5,carb:32,fat:4,type:"veg",origin:"IND",desc:"Crispy rice crepe – low cal breakfast"},
+  {n:"Masala Dosa",cal:280,pro:7,carb:46,fat:9,type:"veg",origin:"IND",desc:"Stuffed dosa with potato"},
+  {n:"Upma",cal:200,pro:5,carb:36,fat:6,type:"veg",origin:"IND",desc:"Semolina porridge – light and filling"},
+  {n:"Poha",cal:180,pro:4,carb:34,fat:4,type:"veg",origin:"IND",desc:"Flattened rice – quick energy breakfast"},
+  {n:"Roti/Chapati",cal:120,pro:4,carb:22,fat:2,type:"veg",origin:"IND",desc:"Whole wheat flatbread – fiber and B vitamins"},
+  {n:"Naan",cal:260,pro:8,carb:42,fat:7,type:"veg",origin:"IND",desc:"Leavened bread – tandoor baked"},
+  {n:"Biryani (Hyderabadi)",cal:540,pro:30,carb:65,fat:20,type:"non-veg",origin:"IND",desc:"Dum-cooked rice – festive and filling"},
+  {n:"Fish Curry (Goan)",cal:300,pro:27,carb:8,fat:17,type:"non-veg",origin:"IND",desc:"Coconut-based fish – coastal omega-3s"},
+  {n:"Mutton Rogan Josh",cal:400,pro:34,carb:7,fat:26,type:"non-veg",origin:"IND",desc:"Kashmiri lamb – rich aromatic curry"},
+  {n:"Tandoori Chicken",cal:280,pro:38,carb:4,fat:12,type:"non-veg",origin:"IND",desc:"Marinated grilled chicken – pure protein"},
+  {n:"Egg Curry",cal:250,pro:18,carb:10,fat:16,type:"non-veg",origin:"IND",desc:"Eggs in masala gravy – affordable nutrition"},
+  {n:"Paneer Tikka",cal:300,pro:18,carb:8,fat:22,type:"veg",origin:"IND",desc:"Grilled cottage cheese – high protein snack"},
+  {n:"Bhindi Masala",cal:110,pro:3,carb:14,fat:5,type:"veg",origin:"IND",desc:"Okra curry – soluble fiber powerhouse"},
+  {n:"Methi Thepla",cal:190,pro:6,carb:28,fat:6,type:"veg",origin:"IND",desc:"Fenugreek flatbread – blood sugar control"},
+  {n:"Kadhi Pakora",cal:220,pro:9,carb:24,fat:10,type:"veg",origin:"IND",desc:"Yogurt curry with fritters"},
+  {n:"Pav Bhaji",cal:380,pro:9,carb:56,fat:14,type:"veg",origin:"IND",desc:"Mumbai street food – mixed veggie mash"},
+  {n:"Vada Pav",cal:300,pro:7,carb:48,fat:10,type:"veg",origin:"IND",desc:"Mumbai burger – street food classic"},
+  {n:"Chole Bhature",cal:580,pro:16,carb:76,fat:22,type:"veg",origin:"IND",desc:"Puffed bread with chickpeas – indulgent"},
+  {n:"Puri Bhaji",cal:340,pro:8,carb:50,fat:13,type:"veg",origin:"IND",desc:"Deep fried bread with potato"},
+  {n:"Aloo Paratha",cal:300,pro:7,carb:46,fat:10,type:"veg",origin:"IND",desc:"Stuffed potato flatbread – breakfast king"},
+  {n:"Moong Dal Chilla",cal:160,pro:10,carb:22,fat:4,type:"veg",origin:"IND",desc:"Lentil crepe – high protein snack"},
+  {n:"Sprouts Salad",cal:120,pro:9,carb:18,fat:1.5,type:"veg",origin:"IND",desc:"Mixed sprouts – enzyme and protein rich"},
+  {n:"Raita (Cucumber)",cal:80,pro:5,carb:8,fat:3,type:"veg",origin:"IND",desc:"Cooling yogurt dip – probiotics"},
+  {n:"Khichdi (Plain)",cal:240,pro:9,carb:40,fat:6,type:"veg",origin:"IND",desc:"One pot rice-lentil – detox meal"},
+  {n:"Rasam",cal:60,pro:2,carb:10,fat:1.5,type:"veg",origin:"IND",desc:"Tamarind pepper soup – immune booster"},
+  {n:"Kootu (Mixed Veg)",cal:130,pro:5,carb:18,fat:5,type:"veg",origin:"IND",desc:"South Indian stew – coconut fiber"},
+  {n:"Prawn Masala (Goa)",cal:260,pro:25,carb:8,fat:14,type:"non-veg",origin:"IND",desc:"Spicy coastal prawns – lean protein"},
+  {n:"Chicken Biryani (KOL)",cal:510,pro:28,carb:62,fat:18,type:"non-veg",origin:"IND",desc:"Kolkata-style – aromatic and layered"},
+  {n:"Machher Jhol (WB)",cal:230,pro:24,carb:6,fat:11,type:"non-veg",origin:"IND",desc:"Bengali fish stew – omega-3 rich"},
+  {n:"Shorshe Chingri",cal:270,pro:23,carb:8,fat:15,type:"non-veg",origin:"IND",desc:"Mustard prawn – Bengali classic"},
+  {n:"Litti Chokha",cal:420,pro:11,carb:62,fat:15,type:"veg",origin:"IND",desc:"Bihar roasted wheat balls – earthy nutrition"},
+  {n:"Dhokla",cal:160,pro:7,carb:26,fat:4,type:"veg",origin:"IND",desc:"Fermented gram flour steamed cake"},
+  {n:"Khandvi",cal:190,pro:8,carb:28,fat:6,type:"veg",origin:"IND",desc:"Rolled gram snack – Gujarati special"},
+  {n:"Thepla",cal:180,pro:5,carb:28,fat:6,type:"veg",origin:"IND",desc:"Gujarati flatbread – travel friendly"},
+  {n:"Undhiyu",cal:220,pro:7,carb:28,fat:9,type:"veg",origin:"IND",desc:"Gujarati winter mixed veg – nutrient dense"},
+  {n:"Sabudana Khichdi",cal:300,pro:4,carb:58,fat:8,type:"veg",origin:"IND",desc:"Tapioca pearls – quick energy, fasting food"},
+  {n:"Misal Pav",cal:360,pro:12,carb:52,fat:12,type:"veg",origin:"IND",desc:"Spicy sprouted curry – Maharashtrian"},
+  {n:"Modak",cal:200,pro:4,carb:34,fat:7,type:"veg",origin:"IND",desc:"Coconut-jaggery steamed dumpling"},
+  {n:"Appam with Stew",cal:300,pro:10,carb:46,fat:10,type:"non-veg",origin:"IND",desc:"Kerala rice crepe with vegetable stew"},
+  {n:"Fish Moilee",cal:280,pro:26,carb:6,fat:16,type:"non-veg",origin:"IND",desc:"Kerala coconut fish curry"},
+  {n:"Prawn Koliwada",cal:240,pro:22,carb:14,fat:10,type:"non-veg",origin:"IND",desc:"Crispy spiced prawns – Mumbai style"},
+  {n:"Malabar Parotta",cal:280,pro:7,carb:44,fat:10,type:"veg",origin:"IND",desc:"Layered Kerala flatbread"},
+  // More Indian
+  {n:"Haleem",cal:380,pro:26,carb:36,fat:16,type:"non-veg",origin:"IND",desc:"Slow-cooked wheat-lentil-meat stew"},
+  {n:"Nihari",cal:420,pro:34,carb:10,fat:26,type:"non-veg",origin:"IND",desc:"Slow-cooked beef stew – iron rich"},
+  {n:"Dahi Vada",cal:200,pro:10,carb:26,fat:7,type:"veg",origin:"IND",desc:"Lentil dumplings in yogurt – probiotic"},
+  {n:"Aloo Tikki",cal:220,pro:4,carb:36,fat:8,type:"veg",origin:"IND",desc:"Spiced potato patties – street snack"},
+  {n:"Bhel Puri",cal:180,pro:5,carb:32,fat:6,type:"veg",origin:"IND",desc:"Puffed rice snack – light and crunchy"},
+  {n:"Gol Gappa / Pani Puri",cal:160,pro:3,carb:30,fat:5,type:"veg",origin:"IND",desc:"Crispy hollow spheres – tangy street food"},
+  {n:"Lassi (Plain)",cal:140,pro:8,carb:18,fat:5,type:"veg",origin:"IND",desc:"Yogurt drink – protein and probiotics"},
+  {n:"Masala Chai",cal:70,pro:3,carb:10,fat:2,type:"veg",origin:"IND",desc:"Spiced milk tea – antioxidant and warming"},
+  {n:"Badam Milk",cal:180,pro:8,carb:22,fat:8,type:"veg",origin:"IND",desc:"Almond milk – brain boosting nuts"},
+  {n:"Mango Lassi",cal:200,pro:6,carb:36,fat:4,type:"veg",origin:"IND",desc:"Sweet mango yogurt drink"},
+  {n:"Chaas (Buttermilk)",cal:60,pro:4,carb:6,fat:2,type:"veg",origin:"IND",desc:"Spiced buttermilk – summer cooler"},
+  {n:"Gulab Jamun",cal:160,pro:3,carb:28,fat:5,type:"veg",origin:"IND",desc:"Milk solid dumplings in syrup"},
+  {n:"Barfi (Milk)",cal:200,pro:6,carb:30,fat:8,type:"veg",origin:"IND",desc:"Milk fudge – calcium rich dessert"},
+  {n:"Kheer (Rice Pudding)",cal:220,pro:7,carb:36,fat:7,type:"veg",origin:"IND",desc:"Creamy rice-milk dessert"},
+  {n:"Halwa (Gajar)",cal:260,pro:5,carb:38,fat:11,type:"veg",origin:"IND",desc:"Carrot halwa – Vitamin A rich sweet"},
+  {n:"Murgh Seekh Kebab",cal:280,pro:32,carb:4,fat:14,type:"non-veg",origin:"IND",desc:"Minced chicken kebab – lean protein"},
+  {n:"Beef Kebab (Shami)",cal:300,pro:28,carb:10,fat:17,type:"non-veg",origin:"IND",desc:"Minced beef patty – high protein"},
+  {n:"Egg Bhurji",cal:200,pro:14,carb:5,fat:14,type:"non-veg",origin:"IND",desc:"Scrambled spiced eggs – quick protein"},
+  {n:"Egg Omelette",cal:180,pro:13,carb:2,fat:13,type:"non-veg",origin:"IND",desc:"Classic omelette – versatile protein meal"},
+  {n:"Malai Kofta",cal:380,pro:12,carb:30,fat:24,type:"veg",origin:"IND",desc:"Cottage cheese dumplings in cream"},
+  {n:"Shahi Paneer",cal:360,pro:16,carb:14,fat:28,type:"veg",origin:"IND",desc:"Royal cottage cheese in rich gravy"},
+  {n:"Kadai Paneer",cal:320,pro:18,carb:12,fat:22,type:"veg",origin:"IND",desc:"Stir-fried paneer with peppers"},
+  {n:"Matar Paneer",cal:290,pro:15,carb:20,fat:18,type:"veg",origin:"IND",desc:"Peas and paneer curry"},
+  {n:"Saag Meat",cal:350,pro:30,carb:10,fat:20,type:"non-veg",origin:"IND",desc:"Spinach mutton – iron + protein combo"},
+  {n:"Gobi Manchurian",cal:240,pro:5,carb:32,fat:11,type:"veg",origin:"IND",desc:"Indo-Chinese cauliflower – indulgent"},
+  {n:"Paneer Bhurji",cal:260,pro:18,carb:8,fat:18,type:"veg",origin:"IND",desc:"Scrambled paneer – quick protein meal"},
+  {n:"Vegetable Pulao",cal:280,pro:7,carb:48,fat:8,type:"veg",origin:"IND",desc:"Aromatic rice pilaf – balanced carbs"},
+  {n:"Lemon Rice",cal:260,pro:5,carb:50,fat:6,type:"veg",origin:"IND",desc:"South Indian turmeric rice"},
+  {n:"Curd Rice",cal:200,pro:8,carb:32,fat:5,type:"veg",origin:"IND",desc:"Cooling yogurt rice – probiotics"},
+  {n:"Pesarattu",cal:160,pro:10,carb:24,fat:3,type:"veg",origin:"IND",desc:"Green moong dosa – protein breakfast"},
+  {n:"Rava Dosa",cal:190,pro:5,carb:34,fat:5,type:"veg",origin:"IND",desc:"Crispy semolina crepe"},
+  {n:"Uttapam",cal:210,pro:7,carb:36,fat:5,type:"veg",origin:"IND",desc:"Thick dosa with toppings"},
+  {n:"Vada (Medu)",cal:200,pro:8,carb:24,fat:9,type:"veg",origin:"IND",desc:"Lentil doughnut – crispy protein snack"},
+  {n:"Keerai Kootu",cal:100,pro:5,carb:12,fat:4,type:"veg",origin:"IND",desc:"Greens with lentil – Tamil Nadu"},
+  {n:"Avial",cal:180,pro:5,carb:22,fat:9,type:"veg",origin:"IND",desc:"Kerala mixed vegetable coconut"},
+  {n:"Olan",cal:120,pro:4,carb:16,fat:5,type:"veg",origin:"IND",desc:"Ash gourd in coconut milk"},
+  {n:"Thoran (Cabbage)",cal:90,pro:3,carb:12,fat:4,type:"veg",origin:"IND",desc:"Dry coconut cabbage stir fry"},
+  {n:"Puttu with Kadala",cal:380,pro:14,carb:60,fat:10,type:"veg",origin:"IND",desc:"Kerala steamed rice cylinder + chickpea"},
+  {n:"Kadala Curry",cal:220,pro:12,carb:32,fat:7,type:"veg",origin:"IND",desc:"Black chickpea curry – protein fiber"},
+  {n:"Malabar Chicken Curry",cal:340,pro:30,carb:10,fat:20,type:"non-veg",origin:"IND",desc:"Coconut-roasted spice chicken"},
+  {n:"Pathiri",cal:180,pro:4,carb:34,fat:4,type:"veg",origin:"IND",desc:"Rice flour flatbread – Malabar"},
+  {n:"Murgh Mussallam",cal:480,pro:40,carb:12,fat:30,type:"non-veg",origin:"IND",desc:"Whole stuffed chicken – Mughal feast"},
+  {n:"Kunna Meat",cal:440,pro:36,carb:14,fat:28,type:"non-veg",origin:"IND",desc:"Bone marrow mutton – mineral rich"},
+  {n:"Sorpotel",cal:360,pro:28,carb:8,fat:24,type:"non-veg",origin:"IND",desc:"Goan pork vinegar curry – tangy"},
+  {n:"Pork Vindaloo",cal:380,pro:30,carb:10,fat:24,type:"non-veg",origin:"IND",desc:"Fiery Goan pork – intense flavour"},
+  {n:"Chicken Chettinad",cal:330,pro:32,carb:8,fat:18,type:"non-veg",origin:"IND",desc:"Black pepper spiced chicken"},
+  {n:"Kosha Mangsho",cal:410,pro:34,carb:8,fat:26,type:"non-veg",origin:"IND",desc:"Slow-cooked Bengali mutton"},
+  {n:"Aam Daal",cal:190,pro:10,carb:30,fat:4,type:"veg",origin:"IND",desc:"Raw mango lentil – summer special"},
+  {n:"Jhalmuri",cal:120,pro:3,carb:22,fat:4,type:"veg",origin:"IND",desc:"Spiced puffed rice – Bengali street"},
+  {n:"Tarka Dal",cal:200,pro:11,carb:30,fat:7,type:"veg",origin:"IND",desc:"Tempered lentils – North Indian staple"},
+  {n:"Punjabi Sarson Da Saag",cal:160,pro:8,carb:16,fat:8,type:"veg",origin:"IND",desc:"Mustard greens – winter iron boost"},
+  {n:"Makki di Roti",cal:180,pro:5,carb:32,fat:4,type:"veg",origin:"IND",desc:"Corn flatbread – Punjabi pairing"},
+  {n:"Daal Baati Churma",cal:580,pro:14,carb:70,fat:24,type:"veg",origin:"IND",desc:"Rajasthani baked wheat balls"},
+  {n:"Ker Sangri",cal:100,pro:4,carb:14,fat:4,type:"veg",origin:"IND",desc:"Desert bean curry – Rajasthani"},
+  {n:"Gatte Ki Sabzi",cal:240,pro:9,carb:28,fat:11,type:"veg",origin:"IND",desc:"Gram flour dumplings in curd"},
+  {n:"Handi Chicken",cal:360,pro:32,carb:10,fat:21,type:"non-veg",origin:"IND",desc:"Slow-cooked clay pot chicken"},
+  {n:"Lucknowi Biryani",cal:520,pro:28,carb:64,fat:18,type:"non-veg",origin:"IND",desc:"Awadhi dum biryani – aromatic"},
+  {n:"Paya Soup",cal:220,pro:20,carb:4,fat:14,type:"non-veg",origin:"IND",desc:"Trotters broth – collagen and minerals"},
+  {n:"Nalli Nihari",cal:450,pro:36,carb:12,fat:28,type:"non-veg",origin:"IND",desc:"Slow morning stew – marrow nutrients"},
+  {n:"Jackfruit Biryani",cal:360,pro:8,carb:62,fat:10,type:"veg",origin:"IND",desc:"Kathal biryani – vegan feast"},
+  {n:"Banana Flower Vada",cal:180,pro:6,carb:24,fat:7,type:"veg",origin:"IND",desc:"Mocha vada – banana flower fritter"},
+  {n:"Coconut Chutney",cal:90,pro:1.5,carb:5,fat:8,type:"veg",origin:"IND",desc:"Fresh coconut dip – healthy fats"},
+  {n:"Tomato Chutney",cal:50,pro:1,carb:9,fat:1.5,type:"veg",origin:"IND",desc:"Tangy tomato dip – Vitamin C"},
+  {n:"Mint Chutney",cal:30,pro:1,carb:5,fat:0.5,type:"veg",origin:"IND",desc:"Fresh herb dip – digestion aid"},
+  {n:"Kala Chana Sabzi",cal:220,pro:13,carb:34,fat:5,type:"veg",origin:"IND",desc:"Black chickpea curry – high fiber"},
+  {n:"Lobiya (Black-eyed Peas)",cal:200,pro:13,carb:36,fat:3,type:"veg",origin:"IND",desc:"Black-eyed bean curry – potassium"},
+  {n:"Moth Dal",cal:190,pro:13,carb:32,fat:2,type:"veg",origin:"IND",desc:"Moth bean lentil – Rajasthani"},
+  {n:"Val Dal (Lima Bean)",cal:200,pro:12,carb:34,fat:2,type:"veg",origin:"IND",desc:"Lima bean curry – fiber rich"},
+  {n:"Egg Paratha",cal:340,pro:14,carb:40,fat:14,type:"non-veg",origin:"IND",desc:"Egg-stuffed flatbread – complete meal"},
+  {n:"Keema Paratha",cal:400,pro:22,carb:42,fat:16,type:"non-veg",origin:"IND",desc:"Minced meat flatbread"},
+  {n:"Mughlai Paratha",cal:450,pro:18,carb:48,fat:22,type:"non-veg",origin:"IND",desc:"Kolkata egg-meat stuffed paratha"},
+  {n:"Sheermal",cal:260,pro:7,carb:40,fat:9,type:"veg",origin:"IND",desc:"Saffron flatbread – Lucknawi"},
+  {n:"Rumali Roti",cal:160,pro:5,carb:28,fat:3,type:"veg",origin:"IND",desc:"Thin handkerchief bread"},
+  {n:"Kulcha",cal:240,pro:7,carb:40,fat:7,type:"veg",origin:"IND",desc:"Amritsari leavened bread"},
+  {n:"Tandoori Roti",cal:140,pro:5,carb:24,fat:3,type:"veg",origin:"IND",desc:"Clay oven whole wheat bread"},
+  {n:"Oats Upma",cal:180,pro:7,carb:28,fat:5,type:"veg",origin:"IND",desc:"Healthy oat porridge – soluble fiber"},
+  {n:"Millet Khichdi (Bajra)",cal:260,pro:9,carb:42,fat:7,type:"veg",origin:"IND",desc:"Pearl millet – mineral powerhouse"},
+  {n:"Ragi Dosa",cal:150,pro:5,carb:28,fat:3,type:"veg",origin:"IND",desc:"Finger millet crepe – calcium rich"},
+  {n:"Ragi Mudde",cal:220,pro:6,carb:44,fat:2,type:"veg",origin:"IND",desc:"Ragi balls – Karnataka staple"},
+  {n:"Jowar Roti",cal:160,pro:5,carb:30,fat:2,type:"veg",origin:"IND",desc:"Sorghum flatbread – gluten free"},
+  {n:"Sattu Drink",cal:140,pro:10,carb:24,fat:2,type:"veg",origin:"IND",desc:"Roasted gram flour drink – Bihar energy"},
+  {n:"Roasted Chana",cal:180,pro:12,carb:28,fat:4,type:"veg",origin:"IND",desc:"Crunchy chickpeas – high protein snack"},
+  {n:"Chivda (Poha Mix)",cal:200,pro:5,carb:32,fat:8,type:"veg",origin:"IND",desc:"Flattened rice trail mix"},
+  {n:"Sev (Chickpea Noodle)",cal:240,pro:7,carb:32,fat:11,type:"veg",origin:"IND",desc:"Crunchy gram flour sticks"},
+  {n:"Murukku",cal:260,pro:5,carb:34,fat:12,type:"veg",origin:"IND",desc:"Rice-lentil spirals – South snack"},
+  {n:"Banana (Ripe)",cal:90,pro:1.1,carb:23,fat:0.3,type:"veg",origin:"IND",desc:"Potassium powerhouse – energy fruit"},
+  {n:"Mango (Alphonso)",cal:100,pro:0.8,carb:25,fat:0.4,type:"veg",origin:"IND",desc:"King of fruits – Vitamins A & C"},
+  {n:"Guava",cal:70,pro:2.5,carb:15,fat:1,type:"veg",origin:"IND",desc:"Vitamin C superstar – immune boost"},
+  {n:"Amla (Indian Gooseberry)",cal:45,pro:0.9,carb:10,fat:0.6,type:"veg",origin:"IND",desc:"Highest natural Vitamin C source"},
+  {n:"Coconut Water",cal:45,pro:0.5,carb:9,fat:0.5,type:"veg",origin:"IND",desc:"Natural electrolyte drink – hydration"},
+  {n:"Sugarcane Juice",cal:120,pro:0.2,carb:30,fat:0,type:"veg",origin:"IND",desc:"Quick natural energy – minerals"},
+
+  // ===== CHOCOLATES & DESSERTS =====
+  {n:"Dark Chocolate (70%)",cal:170,pro:2,carb:13,fat:12,type:"veg",origin:"IND",desc:"Antioxidant-rich – flavonoids boost heart health and mood"},
+  {n:"Milk Chocolate Bar",cal:235,pro:3,carb:28,fat:13,type:"veg",origin:"IND",desc:"Quick energy treat – calcium from milk solids"},
+  {n:"Chocolate Truffle Cake",cal:420,pro:6,carb:52,fat:22,type:"veg",origin:"IND",desc:"Rich ganache cake – indulgent celebratory dessert"},
+  {n:"Chocolate Mousse",cal:280,pro:5,carb:26,fat:18,type:"veg",origin:"IND",desc:"Airy whipped chocolate dessert – light yet rich"},
+  {n:"Chocolate Brownie",cal:350,pro:5,carb:44,fat:18,type:"veg",origin:"IND",desc:"Dense fudgy chocolate square – comfort food classic"},
+  {n:"Chocolate Milkshake",cal:380,pro:9,carb:58,fat:14,type:"veg",origin:"IND",desc:"Creamy chocolate milk blend – calcium + energy boost"},
+  {n:"Choco Lava Cake",cal:440,pro:7,carb:54,fat:22,type:"veg",origin:"IND",desc:"Molten center chocolate cake – restaurant-style indulgence"},
+  {n:"Chocolate Ice Cream",cal:270,pro:4,carb:32,fat:14,type:"veg",origin:"IND",desc:"Classic frozen dessert – calcium and happiness"},
+  {n:"Chocolate Fondue",cal:320,pro:4,carb:38,fat:18,type:"veg",origin:"IND",desc:"Melted dipping chocolate – social dessert experience"},
+  {n:"Ferrero Rocher",cal:73,pro:1,carb:6,fat:5,type:"veg",origin:"IND",desc:"Hazelnut chocolate ball – premium gifting sweet"},
+  {n:"KitKat",cal:106,pro:1.3,carb:14,fat:5.5,type:"veg",origin:"IND",desc:"Crispy wafer chocolate – light snack treat"},
+  {n:"Cadbury Dairy Milk",cal:120,pro:1.8,carb:14,fat:6.5,type:"veg",origin:"BD",desc:"Creamy milk chocolate – classic everyday treat"},
+  {n:"Chocolate Halwa",cal:310,pro:5,carb:42,fat:14,type:"veg",origin:"BD",desc:"Cocoa semolina pudding – fusion Bangladeshi sweet"},
+  {n:"Chocolate Kheer",cal:260,pro:7,carb:40,fat:9,type:"veg",origin:"BD",desc:"Chocolate rice pudding – festive fusion dessert"},
+  {n:"Chocolate Sandesh",cal:200,pro:8,carb:24,fat:9,type:"veg",origin:"BD",desc:"Cocoa cottage cheese sweet – Bengali fusion"},
+  {n:"Chocolate Barfi",cal:240,pro:6,carb:30,fat:11,type:"veg",origin:"IND",desc:"Cocoa milk fudge – festive chocolate mithai"},
+  {n:"White Chocolate Rasgulla",cal:160,pro:5,carb:24,fat:6,type:"veg",origin:"BD",desc:"White chocolate coated soft cheese balls"},
+  {n:"Chocolate Peda",cal:180,pro:5,carb:26,fat:7,type:"veg",origin:"IND",desc:"Cocoa milk sweet – Mathura-style fusion"},
+  {n:"Chocolate Samosa",cal:280,pro:4,carb:38,fat:13,type:"veg",origin:"IND",desc:"Sweet pastry filled with chocolate ganache"},
+  {n:"Choco Ladoo",cal:220,pro:5,carb:28,fat:10,type:"veg",origin:"IND",desc:"Sesame or besan ball dipped in dark chocolate"},
+
+  // ===== KUSKA & RICE DISHES =====
+  {n:"Kuska (Plain Biryani Rice)",cal:320,pro:6,carb:62,fat:8,type:"veg",origin:"IND",desc:"Spiced plain rice without meat – South Indian staple side"},
+  {n:"Chicken Kuska",cal:440,pro:24,carb:58,fat:14,type:"non-veg",origin:"IND",desc:"Kuska cooked with chicken stock – aromatic street rice"},
+  {n:"Mutton Kuska",cal:480,pro:28,carb:58,fat:18,type:"non-veg",origin:"IND",desc:"Rich mutton-stock kuska – Tamil street classic"},
+  {n:"Egg Kuska",cal:400,pro:18,carb:56,fat:14,type:"non-veg",origin:"IND",desc:"Kuska rice served with boiled eggs and gravy"},
+  {n:"Veg Kuska",cal:340,pro:8,carb:62,fat:9,type:"veg",origin:"IND",desc:"Vegetable-stock flavoured kuska – light and aromatic"},
+  {n:"Prawn Kuska",cal:420,pro:22,carb:58,fat:14,type:"non-veg",origin:"IND",desc:"Coastal prawn-infused kuska – seafood street food"},
+  {n:"Seeraga Samba Rice",cal:300,pro:6,carb:60,fat:5,type:"veg",origin:"IND",desc:"Jeera samba rice – base for South Indian biryani"},
+  {n:"Ghee Rice (Nei Sadam)",cal:380,pro:5,carb:58,fat:14,type:"veg",origin:"IND",desc:"Clarified butter rice – Tamil festive side"},
+  {n:"Tomato Rice",cal:260,pro:5,carb:48,fat:6,type:"veg",origin:"IND",desc:"Tangy tomato-spiced rice – vitamin C boost"},
+  {n:"Coconut Rice",cal:280,pro:4,carb:50,fat:9,type:"veg",origin:"IND",desc:"Fresh coconut tempered rice – South Indian comfort"},
+  {n:"Tamarind Rice (Puliyodarai)",cal:270,pro:5,carb:50,fat:7,type:"veg",origin:"IND",desc:"Tangy tamarind rice – digestive and preservative spices"},
+  {n:"Sesame Rice (Ellu Sadam)",cal:300,pro:6,carb:48,fat:11,type:"veg",origin:"IND",desc:"Black sesame rice – calcium and iron powerhouse"},
+  {n:"Peas Pulao",cal:260,pro:7,carb:48,fat:6,type:"veg",origin:"IND",desc:"Green peas fragrant rice – simple nutritious meal"},
+  {n:"Capsicum Rice",cal:240,pro:5,carb:46,fat:6,type:"veg",origin:"IND",desc:"Bell pepper rice – Vitamin C and antioxidants"},
+  {n:"Corn Rice",cal:280,pro:6,carb:52,fat:7,type:"veg",origin:"IND",desc:"Sweet corn pulao – fiber and carotenoids"},
+  {n:"Mushroom Rice",cal:260,pro:8,carb:46,fat:6,type:"veg",origin:"IND",desc:"Umami mushroom rice – B vitamins and selenium"},
+  {n:"Paneer Fried Rice",cal:360,pro:14,carb:52,fat:12,type:"veg",origin:"IND",desc:"Indo-Chinese paneer rice – protein-rich fusion"},
+  {n:"Egg Fried Rice",cal:320,pro:12,carb:50,fat:10,type:"non-veg",origin:"BD",desc:"Stir-fried rice with eggs – complete quick meal"},
+  {n:"Chicken Fried Rice",cal:380,pro:20,carb:52,fat:12,type:"non-veg",origin:"BD",desc:"Restaurant-style chicken rice – popular Dhaka dish"},
+  {n:"Prawn Fried Rice",cal:360,pro:18,carb:50,fat:11,type:"non-veg",origin:"BD",desc:"Shrimp stir-fried rice – coastal favourite"},
+
+  // ===== BANGLADESHI STREET FOOD =====
+  {n:"Fuchka (Phuchka)",cal:180,pro:5,carb:30,fat:6,type:"veg",origin:"BD",desc:"Tamarind-filled crispy hollow balls – ultimate Dhaka street food"},
+  {n:"Chotpoti",cal:240,pro:8,carb:38,fat:7,type:"veg",origin:"BD",desc:"Spicy chickpea bowl with egg – protein-rich street snack"},
+  {n:"Alu Chop",cal:200,pro:4,carb:28,fat:9,type:"veg",origin:"BD",desc:"Spiced potato cutlet – crispy Bangladeshi street snack"},
+  {n:"Dimer Chop",cal:260,pro:12,carb:24,fat:14,type:"non-veg",origin:"BD",desc:"Egg-coated potato cutlet – Dhaka street classic"},
+  {n:"Jhal Muri (BD)",cal:130,pro:3,carb:24,fat:4,type:"veg",origin:"BD",desc:"Spicy puffed rice mix – popular roadside snack"},
+  {n:"Doi Fuchka",cal:200,pro:7,carb:30,fat:6,type:"veg",origin:"BD",desc:"Yogurt-topped phuchka – creamy tangy street treat"},
+  {n:"Bhorta Platter",cal:220,pro:6,carb:32,fat:8,type:"veg",origin:"BD",desc:"Mixed mashed vegetables with mustard oil – classic BD spread"},
+  {n:"Shutki Bhorta",cal:140,pro:18,carb:4,fat:6,type:"non-veg",origin:"BD",desc:"Dried fish mash – intense flavour, high protein"},
+  {n:"Chingri Bhorta",cal:160,pro:16,carb:5,fat:8,type:"non-veg",origin:"BD",desc:"Mashed shrimp with spices – street-style protein"},
+  {n:"Begun Bhorta",cal:80,pro:2,carb:12,fat:3,type:"veg",origin:"BD",desc:"Roasted eggplant mash – smoky Bangladeshi classic"},
+  {n:"Peyaj Bhorta",cal:60,pro:1,carb:10,fat:2,type:"veg",origin:"BD",desc:"Onion mash with mustard – simple iron-rich side"},
+  {n:"Kola Bhorta",cal:90,pro:1.2,carb:20,fat:1,type:"veg",origin:"BD",desc:"Raw banana mash – prebiotic starch powerhouse"},
+  {n:"Macher Bhorta",cal:150,pro:16,carb:3,fat:8,type:"non-veg",origin:"BD",desc:"Dry fish mash with green chilli – intense BD flavour"},
+  {n:"Aloo Bhorta",cal:120,pro:2.5,carb:22,fat:3,type:"veg",origin:"BD",desc:"Mashed potato with mustard oil – comfort side dish"},
+  {n:"Dim Bhorta",cal:170,pro:12,carb:4,fat:12,type:"non-veg",origin:"BD",desc:"Mashed boiled egg with onion and chilli"},
+  {n:"Narkel Bhorta",cal:200,pro:2,carb:8,fat:18,type:"veg",origin:"BD",desc:"Roasted coconut mash – healthy fat side dish"},
+  {n:"Tok Dal",cal:160,pro:9,carb:24,fat:4,type:"veg",origin:"BD",desc:"Sour tamarind lentil – digestive and cooling"},
+  {n:"Shukto",cal:110,pro:4,carb:16,fat:4,type:"veg",origin:"BD",desc:"Mixed bitter vegetable stew – traditional cleansing dish"},
+  {n:"Kochur Loti",cal:95,pro:3,carb:16,fat:2.5,type:"veg",origin:"BD",desc:"Taro stem curry – fibre and mineral rich"},
+  {n:"Mocha Chingri",cal:190,pro:14,carb:16,fat:8,type:"non-veg",origin:"BD",desc:"Banana flower with prawn – unique Bengali delicacy"},
+
+  // ===== MORE BD DISHES =====
+  {n:"Shorshe Begun",cal:100,pro:2,carb:12,fat:5,type:"veg",origin:"BD",desc:"Eggplant in mustard sauce – sharp and tangy"},
+  {n:"Patla Khichuri",cal:240,pro:9,carb:40,fat:6,type:"veg",origin:"BD",desc:"Thin soupy khichuri – monsoon comfort meal"},
+  {n:"Ghonto (Mixed Veg)",cal:130,pro:4,carb:18,fat:5,type:"veg",origin:"BD",desc:"Dry stir-fried mixed vegetables – Bengali technique"},
+  {n:"Koi Macher Jhal",cal:220,pro:22,carb:6,fat:12,type:"non-veg",origin:"BD",desc:"Climbing perch fish curry – popular BD river fish"},
+  {n:"Taki Macher Jhol",cal:200,pro:20,carb:5,fat:10,type:"non-veg",origin:"BD",desc:"Stinging catfish curry – affordable protein"},
+  {n:"Boal Macher Curry",cal:260,pro:24,carb:5,fat:15,type:"non-veg",origin:"BD",desc:"Boal fish curry – large river fish, firm texture"},
+  {n:"Pabda Macher Jhal",cal:210,pro:21,carb:5,fat:12,type:"non-veg",origin:"BD",desc:"Pabda fish curry – silky smooth BD delicacy"},
+  {n:"Ilish Macher Tel Jhol",cal:300,pro:27,carb:5,fat:17,type:"non-veg",origin:"BD",desc:"Hilsa in oil gravy – minimal spice, pure flavour"},
+  {n:"Kacchi Biryani",cal:560,pro:30,carb:65,fat:21,type:"non-veg",origin:"BD",desc:"Raw meat dum biryani – Dhaka wedding staple"},
+  {n:"Morog Polao",cal:520,pro:32,carb:60,fat:18,type:"non-veg",origin:"BD",desc:"Chicken pulao with ghee – festive rice dish"},
+  {n:"Rezala with Naan",cal:480,pro:28,carb:46,fat:20,type:"non-veg",origin:"BD",desc:"White creamy curry with bread – Mughal heritage"},
+  {n:"Bhuna Beef",cal:400,pro:34,carb:8,fat:26,type:"non-veg",origin:"BD",desc:"Dry-roasted beef curry – intense Bangladeshi flavour"},
+  {n:"Chaler Payesh",cal:250,pro:7,carb:40,fat:8,type:"veg",origin:"BD",desc:"Rice pudding with nolen gur – winter festival sweet"},
+  {n:"Nolen Gurer Sandesh",cal:190,pro:8,carb:26,fat:7,type:"veg",origin:"BD",desc:"Date palm jaggery cheese sweet – winter specialty"},
+  {n:"Nolen Gurer Rasgulla",cal:150,pro:5,carb:24,fat:5,type:"veg",origin:"BD",desc:"Jaggery-flavoured cheese balls – winter treat"},
+  {n:"Patishapta",cal:240,pro:5,carb:38,fat:8,type:"veg",origin:"BD",desc:"Coconut-stuffed rice crepe – Poush Sankranti treat"},
+  {n:"Gokul Pithe",cal:280,pro:6,carb:42,fat:11,type:"veg",origin:"BD",desc:"Fried coconut-rice cake – festive Bengali sweet"},
+  {n:"Malpoa",cal:320,pro:6,carb:48,fat:12,type:"veg",origin:"BD",desc:"Fried pancake in sugar syrup – festive classic"},
+  {n:"Doi Chira",cal:200,pro:6,carb:34,fat:5,type:"veg",origin:"BD",desc:"Flattened rice with yogurt – light Eid morning breakfast"},
+  {n:"Murgi Bhuna",cal:330,pro:30,carb:6,fat:20,type:"non-veg",origin:"BD",desc:"Dry roast chicken – bold spice, rich flavour"},
+
+  // ===== SOUTH INDIAN STREET FOOD =====
+  {n:"Sundal (Chickpea)",cal:180,pro:9,carb:26,fat:5,type:"veg",origin:"IND",desc:"Seasoned boiled chickpea – Chennai beach snack"},
+  {n:"Murukku Kadala Curry",cal:320,pro:10,carb:42,fat:12,type:"veg",origin:"IND",desc:"Crispy spirals with black chickpea curry"},
+  {n:"Kothu Parotta",cal:440,pro:18,carb:52,fat:18,type:"non-veg",origin:"IND",desc:"Shredded layered bread stir-fry – Tamil street icon"},
+  {n:"Egg Kothu",cal:480,pro:22,carb:52,fat:22,type:"non-veg",origin:"IND",desc:"Egg and parotta street stir-fry"},
+  {n:"Chicken Kothu",cal:520,pro:28,carb:52,fat:24,type:"non-veg",origin:"IND",desc:"Chicken kothu parotta – Chennai street staple"},
+  {n:"Pongal (Sweet)",cal:300,pro:5,carb:52,fat:9,type:"veg",origin:"IND",desc:"Jaggery rice pudding – Pongal festival dish"},
+  {n:"Ven Pongal",cal:260,pro:8,carb:42,fat:8,type:"veg",origin:"IND",desc:"Pepper spiced rice-lentil porridge – South Indian breakfast"},
+  {n:"Adai",cal:200,pro:10,carb:32,fat:5,type:"veg",origin:"IND",desc:"Mixed lentil thick dosa – high protein crepe"},
+  {n:"Akki Roti",cal:190,pro:4,carb:36,fat:5,type:"veg",origin:"IND",desc:"Rice flour flatbread with vegetables – Karnataka"},
+  {n:"Bisi Bele Bath",cal:340,pro:12,carb:54,fat:10,type:"veg",origin:"IND",desc:"Hot lentil-rice one pot – Kannada comfort meal"},
+  {n:"Mangalorean Chicken Curry",cal:360,pro:32,carb:10,fat:22,type:"non-veg",origin:"IND",desc:"Coastal coconut masala chicken – unique coastal flavour"},
+  {n:"Crab Curry (Coastal)",cal:280,pro:26,carb:8,fat:16,type:"non-veg",origin:"IND",desc:"Fresh crab in coconut gravy – seafood calcium"},
+  {n:"Lobster Masala",cal:300,pro:30,carb:8,fat:16,type:"non-veg",origin:"IND",desc:"Spiced lobster – luxury protein coastal dish"},
+  {n:"Clam Curry",cal:240,pro:24,carb:10,fat:12,type:"non-veg",origin:"IND",desc:"Tisrya curry – Goan iron-rich shellfish"},
+  {n:"Squid Masala",cal:260,pro:22,carb:10,fat:14,type:"non-veg",origin:"IND",desc:"Calamari in spices – low-fat seafood"},
+  {n:"Koliwada Fish",cal:260,pro:24,carb:14,fat:12,type:"non-veg",origin:"IND",desc:"Crispy fried spiced fish – Mumbai street classic"},
+  {n:"Bombil Fry",cal:200,pro:20,carb:10,fat:9,type:"non-veg",origin:"IND",desc:"Crispy Bombay duck fry – unique coastal fish"},
+  {n:"Mandeli Fry",cal:190,pro:18,carb:8,fat:10,type:"non-veg",origin:"IND",desc:"Small whole fish fry – calcium-rich due to bones"},
+  {n:"Bangda (Mackerel) Fry",cal:280,pro:24,carb:4,fat:18,type:"non-veg",origin:"IND",desc:"Fried Indian mackerel – omega-3 powerhouse"},
+  {n:"Rawas (Indian Salmon)",cal:260,pro:26,carb:0,fat:16,type:"non-veg",origin:"IND",desc:"Indian salmon – clean protein and omega fats"},
+
+  // ===== SNACKS & CHAAT =====
+  {n:"Aloo Tikki Chaat",cal:280,pro:6,carb:44,fat:10,type:"veg",origin:"IND",desc:"Potato patty with chutneys and yogurt – Delhi classic"},
+  {n:"Papdi Chaat",cal:260,pro:7,carb:38,fat:10,type:"veg",origin:"IND",desc:"Crispy wafers with chickpea, yogurt, tamarind"},
+  {n:"Dahi Puri",cal:240,pro:8,carb:36,fat:8,type:"veg",origin:"IND",desc:"Yogurt-filled puri – Mumbai street favourite"},
+  {n:"Sev Puri",cal:220,pro:5,carb:32,fat:9,type:"veg",origin:"IND",desc:"Crispy crackers with potato and chutneys"},
+  {n:"Ragda Patties",cal:320,pro:11,carb:48,fat:10,type:"veg",origin:"IND",desc:"White pea gravy with potato patties"},
+  {n:"Tawa Pulao",cal:340,pro:8,carb:58,fat:10,type:"veg",origin:"IND",desc:"Mumbai street rice with Pav Bhaji spices"},
+  {n:"Zunka Bhakar",cal:280,pro:9,carb:40,fat:10,type:"veg",origin:"IND",desc:"Spiced gram flour with jowar bread – Maharashtrian"},
+  {n:"Chicken Frankie",cal:380,pro:22,carb:44,fat:14,type:"non-veg",origin:"IND",desc:"Rolled flatbread with chicken – Mumbai street wrap"},
+  {n:"Egg Frankie",cal:340,pro:16,carb:42,fat:14,type:"non-veg",origin:"IND",desc:"Rolled egg wrap – quick street meal"},
+  {n:"Paneer Frankie",cal:360,pro:16,carb:42,fat:16,type:"veg",origin:"IND",desc:"Paneer wrap with chutneys – vegetarian street roll"},
+  {n:"Kathi Roll",cal:370,pro:18,carb:44,fat:14,type:"non-veg",origin:"IND",desc:"Kolkata street wrap with kebab and onion"},
+  {n:"Double Egg Kathi Roll",cal:420,pro:22,carb:44,fat:20,type:"non-veg",origin:"IND",desc:"Two-egg Kolkata roll – street food indulgence"},
+  {n:"Mutton Kathi Roll",cal:440,pro:26,carb:44,fat:20,type:"non-veg",origin:"IND",desc:"Minced mutton in paratha wrap – Kolkata classic"},
+  {n:"Aloo Kachori",cal:300,pro:6,carb:40,fat:14,type:"veg",origin:"IND",desc:"Spiced potato-filled puri – North Indian snack"},
+  {n:"Dal Kachori",cal:290,pro:8,carb:38,fat:13,type:"veg",origin:"IND",desc:"Lentil-stuffed fried bread – Rajasthani street food"},
+  {n:"Moong Dal Kachori",cal:280,pro:9,carb:36,fat:12,type:"veg",origin:"IND",desc:"Crispy moong lentil puffed snack"},
+  {n:"Bedmi Poori",cal:320,pro:8,carb:44,fat:14,type:"veg",origin:"IND",desc:"Lentil-stuffed deep fried bread – UP morning food"},
+  {n:"Matar Kulcha",cal:380,pro:12,carb:58,fat:12,type:"veg",origin:"IND",desc:"Peas curry with soft bread – Delhi street staple"},
+  {n:"Choley Kulche",cal:400,pro:13,carb:62,fat:12,type:"veg",origin:"IND",desc:"Amritsari chickpea bread combo – filling street meal"},
+  {n:"Daulat ki Chaat",cal:140,pro:4,carb:22,fat:5,type:"veg",origin:"IND",desc:"Whipped cream dessert – Delhi winter morning speciality"},
+
+  // ===== INDIAN MITHAI & SWEETS =====
+  {n:"Kaju Katli",cal:160,pro:4,carb:24,fat:7,type:"veg",origin:"IND",desc:"Cashew diamond sweet – Diwali gifting classic"},
+  {n:"Peda (Mathura)",cal:170,pro:5,carb:26,fat:6,type:"veg",origin:"IND",desc:"Khoya milk sweet – Krishna city traditional"},
+  {n:"Imarti",cal:320,pro:5,carb:56,fat:10,type:"veg",origin:"IND",desc:"Fermented urad jalebi – crispy flower-shaped sweet"},
+  {n:"Ghevar",cal:400,pro:6,carb:58,fat:18,type:"veg",origin:"IND",desc:"Rajasthani honeycomb sweet – Teej festival"},
+  {n:"Kalakand",cal:220,pro:9,carb:28,fat:9,type:"veg",origin:"IND",desc:"Grainy milk sweet – calcium dense dessert"},
+  {n:"Shahi Tukda",cal:380,pro:8,carb:56,fat:16,type:"veg",origin:"IND",desc:"Mughal fried bread pudding with rabri"},
+  {n:"Double ka Meetha",cal:360,pro:7,carb:54,fat:14,type:"veg",origin:"IND",desc:"Hyderabadi bread pudding – Eid special"},
+  {n:"Phirni",cal:180,pro:6,carb:30,fat:5,type:"veg",origin:"IND",desc:"Ground rice milk dessert – served in clay pots"},
+  {n:"Rabri",cal:240,pro:8,carb:30,fat:11,type:"veg",origin:"IND",desc:"Condensed sweetened milk – rich dessert topping"},
+  {n:"Kulfi (Malai)",cal:200,pro:5,carb:26,fat:9,type:"veg",origin:"IND",desc:"Dense Indian ice cream – slow frozen milk"},
+  {n:"Kulfi (Pista)",cal:220,pro:6,carb:26,fat:11,type:"veg",origin:"IND",desc:"Pistachio kulfi – richest traditional ice cream"},
+  {n:"Kulfi (Mango)",cal:210,pro:5,carb:28,fat:9,type:"veg",origin:"IND",desc:"Mango kulfi – summer seasonal treat"},
+  {n:"Falooda",cal:280,pro:6,carb:50,fat:7,type:"veg",origin:"IND",desc:"Rose milk dessert drink with noodles – summer refresher"},
+  {n:"Shrikhand",cal:260,pro:10,carb:38,fat:8,type:"veg",origin:"IND",desc:"Strained yogurt sweet – Gujarati festival dessert"},
+  {n:"Basundi",cal:250,pro:9,carb:32,fat:11,type:"veg",origin:"IND",desc:"Condensed milk dessert – Maharashtra temple sweet"},
+  {n:"Jalebi with Rabri",cal:420,pro:7,carb:68,fat:14,type:"veg",origin:"IND",desc:"Crispy spirals with milk cream – North Indian indulgence"},
+  {n:"Ladoo (Boondi)",cal:200,pro:4,carb:28,fat:9,type:"veg",origin:"IND",desc:"Chickpea pearl balls – Ganesh Chaturthi offering"},
+  {n:"Ladoo (Motichur)",cal:210,pro:4,carb:30,fat:9,type:"veg",origin:"IND",desc:"Fine gram flour ball – Deepawali classic"},
+  {n:"Ladoo (Besan)",cal:220,pro:5,carb:28,fat:11,type:"veg",origin:"IND",desc:"Roasted gram flour ball – iron and protein rich"},
+  {n:"Ladoo (Coconut)",cal:200,pro:2,carb:28,fat:10,type:"veg",origin:"IND",desc:"Coconut-jaggery ball – quick energy sweet"},
+
+  // ===== MORE BIRYANI & RICE VARIETIES =====
+  {n:"Malabar Biryani (Thalassery)",cal:510,pro:26,carb:62,fat:18,type:"non-veg",origin:"IND",desc:"Unique Kerala short-grain rice biryani – aromatic and layered"},
+  {n:"Ambur Biryani",cal:520,pro:28,carb:64,fat:18,type:"non-veg",origin:"IND",desc:"Tamil Nadu star hotel biryani – distinct spice profile"},
+  {n:"Dindigul Biryani",cal:530,pro:29,carb:64,fat:19,type:"non-veg",origin:"IND",desc:"Tamil seeraga samba rice biryani – tangy flavour"},
+  {n:"Bhatkali Biryani",cal:500,pro:26,carb:62,fat:17,type:"non-veg",origin:"IND",desc:"Coastal Karnataka onion-heavy chicken biryani"},
+  {n:"Memoni Biryani",cal:540,pro:30,carb:66,fat:20,type:"non-veg",origin:"IND",desc:"Sindhi-Gujarati lamb biryani – rich and complex"},
+  {n:"Sindhi Biryani",cal:530,pro:28,carb:64,fat:19,type:"non-veg",origin:"IND",desc:"Tangy sour yogurt-based biryani – Karachi style"},
+  {n:"Calcutta Biryani",cal:510,pro:28,carb:62,fat:18,type:"non-veg",origin:"IND",desc:"Kolkata potatoes-and-egg biryani – light Awadhi influence"},
+  {n:"Chettinad Biryani",cal:520,pro:28,carb:62,fat:19,type:"non-veg",origin:"IND",desc:"Chettinad spice-loaded biryani – intense pepper base"},
+  {n:"Wazwan Biryani",cal:560,pro:32,carb:64,fat:22,type:"non-veg",origin:"IND",desc:"Kashmiri feast biryani – whole spice slow cooked"},
+  {n:"Tahiri (Veg Biryani)",cal:380,pro:9,carb:62,fat:12,type:"veg",origin:"IND",desc:"Vegetable rice – Uttar Pradesh home staple"},
+  {n:"Zarda Rice",cal:380,pro:6,carb:66,fat:12,type:"veg",origin:"BD",desc:"Saffron sweet rice with dry fruits – Eid celebration"},
+  {n:"Firni Pulao",cal:400,pro:8,carb:68,fat:12,type:"veg",origin:"BD",desc:"Sweet milk rice garnished with pistachios"},
+  {n:"Mishti Polao",cal:360,pro:6,carb:64,fat:10,type:"veg",origin:"BD",desc:"Sweet fragrant rice – Bengali wedding rice"},
+  {n:"White Biryani",cal:460,pro:24,carb:60,fat:16,type:"non-veg",origin:"BD",desc:"Light coloured biryani without food colour – delicate spices"},
+  {n:"Bhuna Khichuri (Beef)",cal:420,pro:26,carb:44,fat:18,type:"non-veg",origin:"BD",desc:"Beef roasted khichuri – rainy day feast"},
+
+  // ===== SOUPS & BROTHS =====
+  {n:"Chicken Shorba",cal:120,pro:14,carb:6,fat:5,type:"non-veg",origin:"IND",desc:"Clear spiced chicken broth – Mughal-origin healing soup"},
+  {n:"Mulligatawny Soup",cal:180,pro:10,carb:20,fat:7,type:"non-veg",origin:"IND",desc:"Anglo-Indian lentil pepper soup – colonial era fusion"},
+  {n:"Dal Shorba",cal:140,pro:8,carb:20,fat:4,type:"veg",origin:"IND",desc:"Spiced lentil soup – light and warming"},
+  {n:"Tomato Shorba",cal:80,pro:2,carb:14,fat:2,type:"veg",origin:"IND",desc:"Spiced tomato consommé – Vitamin C and antioxidants"},
+  {n:"Manchow Soup",cal:140,pro:6,carb:18,fat:5,type:"veg",origin:"IND",desc:"Indo-Chinese crispy noodle soup – restaurant starter"},
+  {n:"Hot and Sour Soup",cal:130,pro:5,carb:16,fat:5,type:"veg",origin:"IND",desc:"Indo-Chinese tangy soup – digestion-boosting"},
+  {n:"Sweet Corn Soup",cal:120,pro:4,carb:20,fat:3,type:"veg",origin:"IND",desc:"Creamy corn soup – kids' favourite starter"},
+  {n:"Tomato Egg Drop Soup",cal:100,pro:6,carb:12,fat:4,type:"non-veg",origin:"IND",desc:"Light egg ribbon soup – quick protein starter"},
+  {n:"Lamb Shorba",cal:160,pro:16,carb:6,fat:8,type:"non-veg",origin:"IND",desc:"Mutton bone broth – collagen-rich healing soup"},
+  {n:"Lemon Coriander Soup",cal:70,pro:3,carb:10,fat:2,type:"veg",origin:"IND",desc:"Vitamin C immune-boosting clear soup"},
+  {n:"Paya Shorba",cal:180,pro:18,carb:5,fat:10,type:"non-veg",origin:"BD",desc:"Trotters broth – collagen and joint health"},
+  {n:"Haleem Soup",cal:220,pro:16,carb:22,fat:8,type:"non-veg",origin:"BD",desc:"Slow wheat-meat porridge soup – Ramadan classic"},
+  {n:"Shorshe Bata Soup",cal:90,pro:3,carb:10,fat:4,type:"veg",origin:"BD",desc:"Mustard-spiced light broth – digestive aid"},
+  {n:"Coconut Milk Soup",cal:140,pro:3,carb:10,fat:10,type:"veg",origin:"IND",desc:"Thai-inspired coconut lemongrass soup – Kerala fusion"},
+  {n:"Mushroom Shorba",cal:100,pro:4,carb:10,fat:5,type:"veg",origin:"IND",desc:"Earthy mushroom broth – selenium and B vitamins"},
+
+  // ===== KEBABS & GRILLED =====
+  {n:"Seekh Kebab",cal:290,pro:28,carb:6,fat:17,type:"non-veg",origin:"IND",desc:"Minced meat skewer – smoky street food classic"},
+  {n:"Boti Kebab",cal:320,pro:30,carb:4,fat:20,type:"non-veg",origin:"IND",desc:"Tender lamb pieces marinated in yogurt"},
+  {n:"Galouti Kebab",cal:310,pro:26,carb:8,fat:20,type:"non-veg",origin:"IND",desc:"Melt-in-mouth minced kebab – Lucknawi Nawabi"},
+  {n:"Kakori Kebab",cal:300,pro:26,carb:6,fat:19,type:"non-veg",origin:"IND",desc:"Spiced mutton seekh – UP-Awadhi specialty"},
+  {n:"Hara Bhara Kebab",cal:180,pro:7,carb:22,fat:8,type:"veg",origin:"IND",desc:"Spinach-pea-paneer green patty – healthy veg kebab"},
+  {n:"Dahi Kebab",cal:200,pro:9,carb:16,fat:12,type:"veg",origin:"IND",desc:"Hung curd patty – tangy smooth vegetarian kebab"},
+  {n:"Chicken Hariyali Kebab",cal:260,pro:30,carb:5,fat:13,type:"non-veg",origin:"IND",desc:"Herb-marinated grilled chicken – green masala classic"},
+  {n:"Chicken Malai Tikka",cal:300,pro:30,carb:5,fat:18,type:"non-veg",origin:"IND",desc:"Creamy cashew-marinated chicken – silky texture"},
+  {n:"Fish Tikka",cal:240,pro:28,carb:5,fat:12,type:"non-veg",origin:"IND",desc:"Tandoor-marinated fish – lean grilled protein"},
+  {n:"Paneer Tikka Achari",cal:320,pro:18,carb:10,fat:24,type:"veg",origin:"IND",desc:"Pickled spice marinated paneer – tangy grill"},
+  {n:"Shammi Kebab",cal:290,pro:24,carb:12,fat:17,type:"non-veg",origin:"IND",desc:"Lentil-spiced minced patty – Mughal classic"},
+  {n:"Chapli Kebab",cal:340,pro:28,carb:10,fat:22,type:"non-veg",origin:"IND",desc:"Peshawari flat beef kebab – crispy edged"},
+  {n:"Beef Shami Kebab",cal:300,pro:26,carb:12,fat:18,type:"non-veg",origin:"BD",desc:"Beef-lentil patty – Bangladeshi wedding starter"},
+  {n:"Reshmi Kebab",cal:280,pro:28,carb:4,fat:17,type:"non-veg",origin:"IND",desc:"Silky minced chicken skewer – cream marinated"},
+  {n:"Banjara Kebab",cal:320,pro:30,carb:6,fat:20,type:"non-veg",origin:"IND",desc:"Rajasthani-spiced lamb – tribal road food"},
+
+  // ===== PARATHA VARIETIES =====
+  {n:"Gobi Paratha",cal:290,pro:6,carb:44,fat:10,type:"veg",origin:"IND",desc:"Cauliflower-stuffed flatbread – spiced winter breakfast"},
+  {n:"Mooli Paratha",cal:280,pro:6,carb:42,fat:10,type:"veg",origin:"IND",desc:"Radish-stuffed flatbread – detox morning food"},
+  {n:"Methi Paratha",cal:270,pro:7,carb:40,fat:9,type:"veg",origin:"IND",desc:"Fenugreek-spiced bread – blood sugar management"},
+  {n:"Paneer Paratha",cal:380,pro:14,carb:42,fat:18,type:"veg",origin:"IND",desc:"Cottage cheese stuffed bread – protein-rich breakfast"},
+  {n:"Mixed Veg Paratha",cal:300,pro:7,carb:44,fat:11,type:"veg",origin:"IND",desc:"Mixed vegetable stuffed bread – complete fibre meal"},
+  {n:"Onion Paratha",cal:270,pro:6,carb:40,fat:10,type:"veg",origin:"IND",desc:"Caramelised onion flatbread – prebiotic-rich"},
+  {n:"Spinach Paratha",cal:260,pro:7,carb:38,fat:9,type:"veg",origin:"IND",desc:"Iron-rich spinach flatbread – women's health special"},
+  {n:"Dal Paratha",cal:300,pro:9,carb:44,fat:10,type:"veg",origin:"IND",desc:"Lentil-stuffed flatbread – high protein bread"},
+  {n:"Sattu Paratha",cal:310,pro:11,carb:44,fat:10,type:"veg",origin:"IND",desc:"Roasted gram flour filled bread – Bihar protein staple"},
+  {n:"Sweet Paratha (Pua)",cal:280,pro:5,carb:46,fat:10,type:"veg",origin:"BD",desc:"Sweet stuffed flatbread – Bengali festive breakfast"},
+
+  // ===== BREAKFAST & MORNING FOODS =====
+  {n:"Pesarattu with Upma",cal:320,pro:12,carb:50,fat:8,type:"veg",origin:"IND",desc:"Andhra protein dosa with semolina filling"},
+  {n:"Set Dosa",cal:240,pro:8,carb:44,fat:5,type:"veg",origin:"IND",desc:"Thick soft three-dosa set – Karnataka style"},
+  {n:"Neer Dosa",cal:140,pro:3,carb:28,fat:2,type:"veg",origin:"IND",desc:"Water-thin lacy rice crepe – Mangalorean light"},
+  {n:"Ghee Dosa",cal:260,pro:5,carb:38,fat:10,type:"veg",origin:"IND",desc:"Crispy ghee-finished dosa – butter-rich morning treat"},
+  {n:"Onion Rava Dosa",cal:200,pro:5,carb:36,fat:5,type:"veg",origin:"IND",desc:"Crispy semolina-onion dosa – quick breakfast"},
+  {n:"Stuffed Uttapam",cal:250,pro:8,carb:42,fat:6,type:"veg",origin:"IND",desc:"Thick dosa with onion-tomato topping"},
+  {n:"Khaman Dhokla",cal:170,pro:8,carb:28,fat:4,type:"veg",origin:"IND",desc:"Steamed gram flour cake – Gujarati healthy snack"},
+  {n:"Kothimbir Vadi",cal:210,pro:6,carb:28,fat:9,type:"veg",origin:"IND",desc:"Coriander gram flour fritters – Maharashtra snack"},
+  {n:"Poori with Aloo Sabzi",cal:380,pro:8,carb:56,fat:15,type:"veg",origin:"IND",desc:"Fried puffed bread with potato – Sunday brunch classic"},
+  {n:"Semolina Idli (Rava Idli)",cal:180,pro:5,carb:34,fat:4,type:"veg",origin:"IND",desc:"Instant rava idli – faster fermented alternative"},
+  {n:"Kanda Batata Poha",cal:200,pro:5,carb:36,fat:6,type:"veg",origin:"IND",desc:"Onion potato flattened rice – Maharashtrian breakfast"},
+  {n:"Atukula Upma",cal:190,pro:5,carb:34,fat:5,type:"veg",origin:"IND",desc:"Poha upma Andhra style – light quick energy"},
+  {n:"Chapati with Daal",cal:320,pro:14,carb:50,fat:7,type:"veg",origin:"IND",desc:"Whole wheat bread with lentils – complete protein meal"},
+  {n:"Makki Roti with Sarson Saag",cal:340,pro:12,carb:48,fat:12,type:"veg",origin:"IND",desc:"Punjabi winter combination – iron and fibre"},
+  {n:"Thali (South Indian)",cal:680,pro:22,carb:102,fat:20,type:"veg",origin:"IND",desc:"Complete South Indian meal platter – balanced nutrition"},
+  {n:"Thali (Punjabi)",cal:780,pro:28,carb:108,fat:26,type:"non-veg",origin:"IND",desc:"Full North Indian meal – complete macro balance"},
+  {n:"Thali (Bengali)",cal:720,pro:32,carb:98,fat:24,type:"non-veg",origin:"BD",desc:"Bengali complete platter – fish rice dal vegetables"},
+  {n:"Sehri Platter (BD)",cal:640,pro:28,carb:90,fat:20,type:"non-veg",origin:"BD",desc:"Ramadan pre-dawn complete meal – sustained energy"},
+  {n:"Iftar Platter",cal:580,pro:20,carb:86,fat:18,type:"non-veg",origin:"BD",desc:"Ramadan breaking fast spread – dates, fuchka, biryani"},
+  {n:"Nasto Platter (BD Breakfast)",cal:380,pro:12,carb:56,fat:12,type:"veg",origin:"BD",desc:"Bangladeshi morning spread – paratha, egg, dal"},
+
+  // ===== DRINKS & BEVERAGES =====
+  {n:"Aam Panna",cal:80,pro:0.4,carb:20,fat:0.2,type:"veg",origin:"IND",desc:"Raw mango cooler – heatstroke prevention drink"},
+  {n:"Bael Sharbat",cal:90,pro:1,carb:22,fat:0.3,type:"veg",origin:"BD",desc:"Wood apple juice – gut health and cooling"},
+  {n:"Tamarind Sherbet",cal:70,pro:0.5,carb:18,fat:0.2,type:"veg",origin:"IND",desc:"Imli pani – digestive and cooling summer drink"},
+  {n:"Rose Sharbat",cal:100,pro:0,carb:26,fat:0,type:"veg",origin:"BD",desc:"Rose syrup drink – cooling summer refresher"},
+  {n:"Jaljeera",cal:30,pro:0.5,carb:7,fat:0.2,type:"veg",origin:"IND",desc:"Cumin digestive drink – bloating relief"},
+  {n:"Nimbu Pani",cal:40,pro:0.3,carb:10,fat:0.1,type:"veg",origin:"IND",desc:"Indian lemonade – electrolyte hydration"},
+  {n:"Thandai",cal:220,pro:7,carb:28,fat:10,type:"veg",origin:"IND",desc:"Spiced milk drink with nuts – Holi festival"},
+  {n:"Shikanji",cal:60,pro:0.4,carb:15,fat:0.1,type:"veg",origin:"IND",desc:"North Indian lemonade with cumin – heat relief"},
+  {n:"Sattu Sharbat",cal:130,pro:9,carb:22,fat:2,type:"veg",origin:"IND",desc:"Roasted gram drink – Bihar summer energy drink"},
+  {n:"Kanji (Black Carrot)",cal:50,pro:1,carb:12,fat:0.2,type:"veg",origin:"IND",desc:"Fermented black carrot drink – probiotic Holi drink"},
+  {n:"Jaggery Tea (Gud Chai)",cal:80,pro:2,carb:14,fat:2,type:"veg",origin:"IND",desc:"Unrefined sugar tea – iron and mineral rich"},
+  {n:"Tulsi Green Tea",cal:5,pro:0.2,carb:0.8,fat:0.1,type:"veg",origin:"IND",desc:"Holy basil green tea – immunity and stress relief"},
+  {n:"Ashwagandha Milk",cal:140,pro:6,carb:16,fat:6,type:"veg",origin:"IND",desc:"Adaptogen milk – stress cortisol reduction"},
+  {n:"Saffron Milk (Kesar Doodh)",cal:160,pro:7,carb:18,fat:7,type:"veg",origin:"IND",desc:"Saffron-infused milk – antioxidant mood booster"},
+  {n:"Haldi Doodh (Golden Milk)",cal:130,pro:6,carb:14,fat:6,type:"veg",origin:"IND",desc:"Turmeric milk – anti-inflammatory bedtime drink"},
+  {n:"Kacha Gola Shorbot",cal:60,pro:0.3,carb:15,fat:0.1,type:"veg",origin:"BD",desc:"Green coconut water drink – natural electrolytes"},
+  {n:"Shorbot (BD Sweet)",cal:100,pro:0.2,carb:26,fat:0,type:"veg",origin:"BD",desc:"Sweet flavoured drink – Bangladeshi summer staple"},
+  {n:"Borhani",cal:70,pro:3,carb:8,fat:2,type:"veg",origin:"BD",desc:"Spiced salty yogurt drink – wedding digestive"},
+  {n:"Doodh Cha",cal:80,pro:3,carb:10,fat:3,type:"veg",origin:"BD",desc:"Bangladeshi milk tea – morning ritual"},
+  {n:"Malt Ovaltine Drink",cal:180,pro:6,carb:32,fat:4,type:"veg",origin:"BD",desc:"Malted milk powder drink – children's calcium"},
+
+  // ===== EGGS & PROTEIN DISHES =====
+  {n:"Dim Vorta (Egg Mash)",cal:160,pro:11,carb:4,fat:11,type:"non-veg",origin:"BD",desc:"Boiled egg mashed with onion mustard – classic BD"},
+  {n:"Egg Masala Curry",cal:240,pro:16,carb:10,fat:16,type:"non-veg",origin:"IND",desc:"Hard boiled eggs in rich masala gravy"},
+  {n:"Egg Roast (Kerala)",cal:260,pro:16,carb:10,fat:18,type:"non-veg",origin:"IND",desc:"Kerala-style deep roasted egg in onion masala"},
+  {n:"Egg Pepper Fry",cal:220,pro:14,carb:6,fat:16,type:"non-veg",origin:"IND",desc:"Black pepper-sauteed eggs – Chettinad style"},
+  {n:"Egg Podimas",cal:200,pro:13,carb:8,fat:14,type:"non-veg",origin:"IND",desc:"South Indian scrambled egg with coconut"},
+  {n:"Nargisi Kofta",cal:360,pro:20,carb:14,fat:25,type:"non-veg",origin:"IND",desc:"Scotch egg in minced meat – Mughal invention"},
+  {n:"Egg Salad",cal:180,pro:12,carb:4,fat:14,type:"non-veg",origin:"IND",desc:"Boiled egg with mayo and herbs – fitness snack"},
+  {n:"Anda Curry (Dhaba Style)",cal:260,pro:16,carb:12,fat:17,type:"non-veg",origin:"IND",desc:"Roadside truck stop egg curry – rustic and bold"},
+  {n:"Egg Dosa",cal:240,pro:14,carb:32,fat:8,type:"non-veg",origin:"IND",desc:"Egg-topped South Indian crepe – protein breakfast"},
+  {n:"Egg Halwa",cal:300,pro:10,carb:36,fat:14,type:"non-veg",origin:"IND",desc:"Sweet egg pudding – rare but nutritious dessert"},
+
+  // ===== FERMENTED & PICKLED FOODS =====
+  {n:"Kanji (Fermented Rice Water)",cal:60,pro:2,carb:12,fat:0.5,type:"veg",origin:"BD",desc:"Probiotic rice water – traditional gut health drink"},
+  {n:"Gundruk (Fermented Greens)",cal:40,pro:4,carb:5,fat:0.5,type:"veg",origin:"IND",desc:"Fermented mustard greens – Nepali border culture"},
+  {n:"Mixed Achar (Pickle)",cal:50,pro:0.5,carb:8,fat:2,type:"veg",origin:"IND",desc:"Mixed vegetable pickle – probiotic flavour boost"},
+  {n:"Mango Pickle (Aam Achar)",cal:60,pro:0.5,carb:10,fat:2.5,type:"veg",origin:"IND",desc:"Spiced raw mango pickle – digestive enzymes"},
+  {n:"Garlic Pickle",cal:70,pro:1,carb:12,fat:2,type:"veg",origin:"IND",desc:"Fermented garlic – allicin immune booster"},
+  {n:"Lime Pickle (Nimbu Achar)",cal:55,pro:0.5,carb:10,fat:2,type:"veg",origin:"IND",desc:"Citrus fermented pickle – Vitamin C and probiotics"},
+  {n:"Gongura Pickle",cal:45,pro:1,carb:8,fat:1.5,type:"veg",origin:"IND",desc:"Sorrel leaf pickle – Andhra speciality, iron rich"},
+  {n:"Prawn Pickle (Chingri Achar)",cal:90,pro:8,carb:6,fat:4,type:"non-veg",origin:"BD",desc:"Fermented prawn pickle – intense flavour, protein"},
+  {n:"Fish Pickle (Shutki)",cal:100,pro:14,carb:3,fat:4,type:"non-veg",origin:"BD",desc:"Dried fish pickle – concentrated protein condiment"},
+  {n:"Tomato Pickle",cal:50,pro:1,carb:9,fat:2,type:"veg",origin:"IND",desc:"Spiced tomato preserve – Vitamin C and antioxidants"},
+
+  // ===== DALS & LENTILS =====
+  {n:"Panchmel Dal",cal:210,pro:12,carb:32,fat:6,type:"veg",origin:"IND",desc:"Five-lentil Rajasthani mix – complete plant protein"},
+  {n:"Amti (Sweet Sour Dal)",cal:190,pro:10,carb:28,fat:5,type:"veg",origin:"IND",desc:"Maharashtra jaggery-tamarind lentil – digestive"},
+  {n:"Dalcha",cal:220,pro:12,carb:28,fat:8,type:"non-veg",origin:"IND",desc:"Hyderabadi lentil with mutton – unique combination"},
+  {n:"Palak Dal",cal:180,pro:11,carb:24,fat:5,type:"veg",origin:"IND",desc:"Spinach lentil – iron double shot"},
+  {n:"Drumstick Dal (Sahjan)",cal:170,pro:10,carb:24,fat:4,type:"veg",origin:"IND",desc:"Moringa seed-pod dal – vitamin and mineral dense"},
+  {n:"Tomato Dal",cal:175,pro:10,carb:26,fat:4,type:"veg",origin:"IND",desc:"Tangy tomato lentil – Andhra-style"},
+  {n:"Mango Dal",cal:180,pro:10,carb:28,fat:4,type:"veg",origin:"IND",desc:"Raw mango lentil – South Indian summer special"},
+  {n:"Lauki Dal",cal:160,pro:9,carb:24,fat:3,type:"veg",origin:"IND",desc:"Bottle gourd lentil – ultra light and digestible"},
+  {n:"Shim Dal (Flat Bean)",cal:180,pro:11,carb:28,fat:3,type:"veg",origin:"BD",desc:"Hyacinth bean lentil – BD winter legume"},
+  {n:"Kalai Dal",cal:195,pro:13,carb:30,fat:3,type:"veg",origin:"BD",desc:"Black gram dal – Bangladeshi daily staple"},
+  {n:"Khesari Dal",cal:185,pro:11,carb:30,fat:2,type:"veg",origin:"BD",desc:"Grass pea lentil – traditional BD affordable protein"},
+  {n:"Arhar Dal Fry",cal:200,pro:11,carb:30,fat:7,type:"veg",origin:"IND",desc:"Tempered pigeon pea – North India's dal of choice"},
+  {n:"Urad Dal Makhani",cal:280,pro:12,carb:32,fat:12,type:"veg",origin:"IND",desc:"Creamy black lentil – slow cooked overnight"},
+  {n:"Chana Dal Tadka",cal:210,pro:11,carb:32,fat:7,type:"veg",origin:"IND",desc:"Bengal gram tempered – nutty earthy flavour"},
+  {n:"Masoor Dal Fry",cal:185,pro:11,carb:28,fat:5,type:"veg",origin:"IND",desc:"Red lentil tempered – quick weekday protein"},
+
+  // ===== VEGETABLES & SABZI =====
+  {n:"Baingan Bharta",cal:120,pro:3,carb:16,fat:5,type:"veg",origin:"IND",desc:"Smoky roasted eggplant mash – fibre and antioxidants"},
+  {n:"Dum Aloo",cal:220,pro:4,carb:32,fat:9,type:"veg",origin:"IND",desc:"Slow-cooked spiced potatoes – Kashmiri specialty"},
+  {n:"Saag Paneer",cal:290,pro:14,carb:12,fat:20,type:"veg",origin:"IND",desc:"Iron and calcium powerhouse green curry"},
+  {n:"Lauki Kofta",cal:200,pro:8,carb:22,fat:10,type:"veg",origin:"IND",desc:"Bottle gourd dumplings in gravy – light comfort"},
+  {n:"Mixed Vegetable Curry",cal:160,pro:5,carb:22,fat:7,type:"veg",origin:"IND",desc:"Seasonal vegetables in tomato-onion base"},
+  {n:"Aloo Methi",cal:170,pro:4,carb:24,fat:7,type:"veg",origin:"IND",desc:"Fenugreek leaves potato – blood sugar regulation"},
+  {n:"Suran (Yam) Fry",cal:150,pro:2,carb:26,fat:5,type:"veg",origin:"IND",desc:"Elephant yam stir fry – resistant starch"},
+  {n:"Arbi Fry (Taro)",cal:160,pro:2,carb:28,fat:5,type:"veg",origin:"IND",desc:"Fried taro root – unique earthy flavour"},
+  {n:"Kaddu Sabzi (Pumpkin)",cal:110,pro:2,carb:20,fat:4,type:"veg",origin:"IND",desc:"Sweet pumpkin curry – beta-carotene boost"},
+  {n:"Parwal Sabzi",cal:100,pro:2,carb:16,fat:4,type:"veg",origin:"IND",desc:"Pointed gourd curry – traditional UP vegetable"},
+  {n:"Doodhi Kofta",cal:180,pro:7,carb:20,fat:9,type:"veg",origin:"IND",desc:"Bottle gourd balls in curry – light and digestive"},
+  {n:"Sai Bhaji (Sindhi)",cal:130,pro:6,carb:16,fat:5,type:"veg",origin:"IND",desc:"Spinach lentil vegetable medley – iron and protein"},
+  {n:"Jowar Khichdi",cal:260,pro:8,carb:44,fat:6,type:"veg",origin:"IND",desc:"Sorghum porridge – gluten-free wholesome meal"},
+  {n:"Nachni Satva",cal:140,pro:5,carb:28,fat:2,type:"veg",origin:"IND",desc:"Finger millet porridge – calcium for bones"},
+  {n:"Kohlrabi Sabzi",cal:80,pro:2,carb:14,fat:2,type:"veg",origin:"IND",desc:"Knol khol stir fry – Vitamin C and digestion"},
+  {n:"Banana Stem Curry",cal:70,pro:1.5,carb:14,fat:1.5,type:"veg",origin:"IND",desc:"Mochar danta – fibre for kidney stones"},
+  {n:"Raw Papaya Stir Fry",cal:65,pro:1,carb:14,fat:1,type:"veg",origin:"BD",desc:"Papaya sabzi – digestive enzyme papain"},
+  {n:"Dhundul (Snake Gourd)",cal:55,pro:1.5,carb:10,fat:1,type:"veg",origin:"BD",desc:"Snake gourd curry – cooling and light"},
+  {n:"Jhinga Bhaji (Ridged Gourd)",cal:60,pro:1.5,carb:11,fat:1.5,type:"veg",origin:"BD",desc:"Ridge gourd stir fry – silica for skin"},
+  {n:"Potol Bhaji",cal:75,pro:2,carb:12,fat:2,type:"veg",origin:"BD",desc:"Parwal stir fry – traditional summer vegetable"},
+
+  // ===== NUTS SEEDS & SUPERFOODS =====
+  {n:"Almonds (Soaked)",cal:164,pro:6,carb:6,fat:14,type:"veg",origin:"IND",desc:"Soaking increases bioavailability – Vitamin E brain food"},
+  {n:"Cashews (Raw)",cal:157,pro:5,carb:9,fat:12,type:"veg",origin:"IND",desc:"Creamy nut – magnesium and zinc source"},
+  {n:"Pistachios",cal:159,pro:6,carb:8,fat:13,type:"veg",origin:"IND",desc:"Lutein and zeaxanthin – eye health snack"},
+  {n:"Pumpkin Seeds",cal:158,pro:9,carb:3,fat:13,type:"veg",origin:"IND",desc:"Zinc powerhouse – immune and hormone support"},
+  {n:"Sunflower Seeds",cal:165,pro:6,carb:7,fat:14,type:"veg",origin:"IND",desc:"Vitamin E and selenium – antioxidant snack"},
+  {n:"Chia Seeds in Water",cal:90,pro:4,carb:12,fat:5,type:"veg",origin:"IND",desc:"Omega-3, soluble fibre – satiety and hydration"},
+  {n:"Flaxseeds (Ground)",cal:90,pro:3,carb:5,fat:7,type:"veg",origin:"IND",desc:"Lignans and ALA omega-3 – hormone balancing"},
+  {n:"Hemp Seeds",cal:160,pro:10,carb:3,fat:12,type:"veg",origin:"IND",desc:"Complete plant protein – all essential amino acids"},
+  {n:"Sesame Ladoo",cal:220,pro:6,carb:22,fat:13,type:"veg",origin:"IND",desc:"Til gur ladoo – iron and calcium winter sweet"},
+  {n:"Groundnut Chikki",cal:250,pro:8,carb:28,fat:14,type:"veg",origin:"IND",desc:"Peanut jaggery brittle – iron and protein sweet"},
+  {n:"Dry Fruits Mix",cal:220,pro:5,carb:30,fat:11,type:"veg",origin:"IND",desc:"Raisins, dates, figs, apricots – micronutrient bomb"},
+  {n:"Dates (Medjool)",cal:110,pro:0.8,carb:30,fat:0.1,type:"veg",origin:"BD",desc:"Natural sweetener – quick energy, iron, fibre"},
+  {n:"Fig (Dried)",cal:74,pro:0.9,carb:19,fat:0.3,type:"veg",origin:"IND",desc:"Calcium and potassium – digestive aid fruit"},
+  {n:"Apricot (Dried)",cal:78,pro:1.1,carb:20,fat:0.3,type:"veg",origin:"IND",desc:"Beta-carotene and iron – eye and blood health"},
+  {n:"Raisin (Kishmish)",cal:85,pro:0.9,carb:22,fat:0.1,type:"veg",origin:"IND",desc:"Concentrated grape – iron and boron for bones"},
+
+  // ===== FRUITS (BD & INDIAN) =====
+  {n:"Jackfruit (Ripe)",cal:95,pro:1.5,carb:23,fat:0.6,type:"veg",origin:"BD",desc:"Kathal – Vitamin B6 and fibre-rich tropical fruit"},
+  {n:"Litchi",cal:66,pro:0.8,carb:17,fat:0.4,type:"veg",origin:"BD",desc:"Vitamin C and copper – summer antioxidant fruit"},
+  {n:"Jamun (Black Plum)",cal:62,pro:0.7,carb:16,fat:0.2,type:"veg",origin:"IND",desc:"Blood sugar control – anthocyanin powerhouse"},
+  {n:"Chikoo (Sapodilla)",cal:100,pro:0.4,carb:26,fat:1.1,type:"veg",origin:"IND",desc:"Tannin and iron – gentle energy fruit"},
+  {n:"Custard Apple (Sharifa)",cal:75,pro:1.7,carb:18,fat:0.6,type:"veg",origin:"IND",desc:"Vitamin B6 and potassium – calming and sweet"},
+  {n:"Starfruit (Kamranga)",cal:31,pro:1,carb:7,fat:0.3,type:"veg",origin:"BD",desc:"Vitamin C star – low calorie tangy fruit"},
+  {n:"Wood Apple (Bael Fruit)",cal:137,pro:1.8,carb:32,fat:0.3,type:"veg",origin:"BD",desc:"Digestive healing fruit – gut health gold"},
+  {n:"Carambola",cal:31,pro:1,carb:7,fat:0.3,type:"veg",origin:"BD",desc:"Star fruit – kidney-friendly low cal snack"},
+  {n:"Palmyra Palm Fruit",cal:87,pro:1.5,carb:20,fat:0.5,type:"veg",origin:"BD",desc:"Toddy palm fruit – cooling summer treat"},
+  {n:"Watermelon",cal:30,pro:0.6,carb:8,fat:0.2,type:"veg",origin:"IND",desc:"Lycopene and citrulline – hydration and heart"},
+  {n:"Papaya (Ripe)",cal:59,pro:0.9,carb:15,fat:0.4,type:"veg",origin:"IND",desc:"Papain enzyme – digestive and skin health"},
+  {n:"Pomegranate",cal:83,pro:1.7,carb:19,fat:1.2,type:"veg",origin:"IND",desc:"Punicalagins – most powerful antioxidant fruit"},
+  {n:"Indian Pear (Nashpati)",cal:57,pro:0.4,carb:15,fat:0.1,type:"veg",origin:"IND",desc:"Soluble fibre – cholesterol reduction fruit"},
+  {n:"Tamarind (Fresh)",cal:115,pro:1.5,carb:30,fat:0.6,type:"veg",origin:"IND",desc:"Tartaric acid and iron – cooking and health staple"},
+  {n:"Coconut (Flesh)",cal:354,pro:3.3,carb:15,fat:33,type:"veg",origin:"IND",desc:"MCT fats – quick brain and body energy"},
+
+  // ===== STREET FOOD (VARIOUS) =====
+  {n:"Dahi Vada Chaat",cal:240,pro:10,carb:30,fat:9,type:"veg",origin:"IND",desc:"Lentil vada in spiced yogurt – probiotic snack"},
+  {n:"Kachori Chaat",cal:320,pro:8,carb:44,fat:13,type:"veg",origin:"IND",desc:"Crispy stuffed puri with chutneys and yogurt"},
+  {n:"Samosa Chaat",cal:360,pro:9,carb:48,fat:16,type:"veg",origin:"IND",desc:"Crushed samosa with chickpea – Delhi street favourite"},
+  {n:"Tawa Chicken",cal:340,pro:32,carb:8,fat:20,type:"non-veg",origin:"IND",desc:"Flat iron skillet seared chicken – smoky street style"},
+  {n:"Chicken Shawarma",cal:420,pro:26,carb:40,fat:18,type:"non-veg",origin:"BD",desc:"Lebanese-inspired rolled chicken – Dhaka popular"},
+  {n:"Beef Shawarma",cal:440,pro:28,carb:40,fat:20,type:"non-veg",origin:"BD",desc:"Marinated beef wrap – street food Dhaka style"},
+  {n:"Chicken Burger (BD)",cal:480,pro:26,carb:46,fat:22,type:"non-veg",origin:"BD",desc:"Spiced chicken patty in bun – fast food BD style"},
+  {n:"Beef Burger (BD)",cal:520,pro:28,carb:46,fat:26,type:"non-veg",origin:"BD",desc:"Ground beef burger – popular Dhaka restaurant food"},
+  {n:"Spring Roll (Veg)",cal:200,pro:4,carb:26,fat:10,type:"veg",origin:"BD",desc:"Crispy vegetable rolls – Indo-Chinese BD street snack"},
+  {n:"Spring Roll (Chicken)",cal:240,pro:10,carb:26,fat:12,type:"non-veg",origin:"BD",desc:"Chicken-filled crispy roll – popular BD snack"},
+  {n:"Chicken Noodle Soup (BD)",cal:280,pro:18,carb:32,fat:8,type:"non-veg",origin:"BD",desc:"Restaurant-style clear chicken noodle"},
+  {n:"Beef Noodles",cal:360,pro:22,carb:44,fat:12,type:"non-veg",origin:"BD",desc:"Stir-fried beef with noodles – Bangladeshi Chinese fusion"},
+  {n:"Chicken Chowmein",cal:380,pro:20,carb:48,fat:12,type:"non-veg",origin:"BD",desc:"Stir-fried noodle with chicken – popular BD restaurant"},
+  {n:"Prawn Chowmein",cal:360,pro:18,carb:46,fat:12,type:"non-veg",origin:"BD",desc:"Shrimp stir-fried noodles – coastal fusion"},
+  {n:"Hakka Noodles",cal:340,pro:10,carb:54,fat:10,type:"veg",origin:"IND",desc:"Indo-Chinese veg noodles – popular restaurant dish"},
+  {n:"Chilli Chicken",cal:320,pro:26,carb:18,fat:16,type:"non-veg",origin:"IND",desc:"Dry Indo-Chinese chicken – restaurant party staple"},
+  {n:"Chilli Paneer",cal:300,pro:16,carb:18,fat:19,type:"veg",origin:"IND",desc:"Stir-fried cottage cheese Indo-Chinese style"},
+  {n:"Paneer Butter Masala",cal:360,pro:16,carb:16,fat:26,type:"veg",origin:"IND",desc:"Creamy tomato paneer – North India restaurant classic"},
+  {n:"Mixed Veg Manchurian",cal:240,pro:6,carb:32,fat:11,type:"veg",origin:"IND",desc:"Vegetable gravy balls – Indo-Chinese fusion"},
+  {n:"Butter Naan with Dal Makhani",cal:520,pro:18,carb:72,fat:18,type:"veg",origin:"IND",desc:"Dhaba staple combo – complete hearty meal"},
+];
+
+
+const HABITS = [
+  // MORNING HABITS
+  {n:"Wake up at 5 AM",cat:"Morning",badge:"discipline",desc:"Early rising boosts discipline, gives quiet focused time, aligns with circadian rhythm for peak cortisol."},
+  {n:"Cold Water Face Wash",cat:"Morning",badge:"discipline",desc:"Activates alertness immediately. Cold water on face triggers sympathetic nervous system activation."},
+  {n:"10-min Morning Walk (Barefoot)",cat:"Morning",badge:"discipline",desc:"Grounding (earthing) reduces inflammation, sun exposure boosts Vitamin D and serotonin."},
+  {n:"Morning Hydration (500ml water)",cat:"Morning",badge:"discipline",desc:"Rehydrates after 8hrs of sleep. Kickstarts metabolism and flushes toxins. Add lemon for alkalinity."},
+  {n:"10-min Meditation / Breathwork",cat:"Morning",badge:"discipline",desc:"Box breathing (4-4-4-4) reduces cortisol, builds focus, sets mental intention for the day."},
+  {n:"Journaling (3 things grateful for)",cat:"Morning",badge:"habit",desc:"Gratitude journaling rewires brain toward positivity, increases dopamine and motivation."},
+  {n:"Read 20 pages every morning",cat:"Morning",badge:"habit",desc:"20 pages daily = ~18 books/year. Compound knowledge over time. Best investment in yourself."},
+  {n:"Set 3 Main Goals for the Day",cat:"Morning",badge:"discipline",desc:"MIT (Most Important Tasks). Focus on top 3 priorities before anything else. Avoid task dilution."},
+  {n:"No Phone First 30 Minutes",cat:"Morning",badge:"discipline",desc:"Prevents dopamine hijack. Protects your highest-focus window. Own your first moments."},
+  {n:"Sun Gazing (first 10 min of sunrise)",cat:"Morning",badge:"habit",desc:"Low-UV sunrise light calibrates circadian clock, boosts melatonin production at night."},
+  // FITNESS
+  {n:"30-min Daily Exercise",cat:"Fitness",badge:"discipline",desc:"Minimum effective dose for health. Reduces disease risk by 35%. Boosts neuroplasticity via BDNF."},
+  {n:"Progressive Overload Training",cat:"Fitness",badge:"discipline",desc:"Add weight/reps each week. The only scientifically proven method for muscle growth over time."},
+  {n:"Stretch 10 min After Workout",cat:"Fitness",badge:"habit",desc:"Prevents injury, speeds recovery, improves mobility. Static stretching post-exercise only."},
+  {n:"10,000 Steps Daily",cat:"Fitness",badge:"habit",desc:"Zone 2 cardio equivalent. Burns 300-500 calories. Dramatically reduces all-cause mortality."},
+  {n:"Track Workout in Journal",cat:"Fitness",badge:"discipline",desc:"What gets measured gets improved. Tracking creates accountability and shows real progress."},
+  {n:"Rest Day Active Recovery",cat:"Fitness",badge:"habit",desc:"Light walking, swimming, or yoga on rest days accelerates recovery better than full rest."},
+  // NUTRITION HABITS
+  {n:"Eat Protein First at Every Meal",cat:"Nutrition",badge:"habit",desc:"Protein first = lower glucose spikes, better satiety, preserved muscle. 30g per meal target."},
+  {n:"No Sugar Before Noon",cat:"Nutrition",badge:"discipline",desc:"Morning fasting window maximises fat burning. Sugar disrupts cortisol rhythm and energy stability."},
+  {n:"Meal Prep on Sunday",cat:"Nutrition",badge:"discipline",desc:"Removes daily decision fatigue. Saves money. Guarantees nutritional consistency all week."},
+  {n:"Eat 5 Colors of Vegetables Daily",cat:"Nutrition",badge:"habit",desc:"Color diversity = phytonutrient diversity. Each color provides different antioxidants and minerals."},
+  {n:"No Processed Food on Weekdays",cat:"Nutrition",badge:"discipline",desc:"Eliminates ultra-processed food linked to inflammation, obesity, and cognitive decline."},
+  {n:"Drink 3 Liters of Water Daily",cat:"Nutrition",badge:"habit",desc:"Optimal cellular function, energy, and cognitive performance. Add electrolytes if sweating heavily."},
+  {n:"Eat Fermented Food Daily",cat:"Nutrition",badge:"habit",desc:"Doi, lassi, fermented rice – probiotic foods rebuild gut microbiome, key to immunity and mood."},
+  {n:"Finish Eating 3 hrs Before Sleep",cat:"Nutrition",badge:"discipline",desc:"Allows full digestion. Improves sleep quality. Prevents acid reflux and insulin disruption at night."},
+  // MENTAL GROWTH
+  {n:"Read 1 Non-Fiction Book/Month",cat:"Mental Growth",badge:"habit",desc:"52 books/year if weekly. Structured knowledge beats random information consumption."},
+  {n:"Learn 1 New Skill Every Quarter",cat:"Mental Growth",badge:"discipline",desc:"Skill stacking creates unique value. Each quarter = 4 new skills/year = exponential career growth."},
+  {n:"Daily 30-min Deep Work Block",cat:"Mental Growth",badge:"discipline",desc:"Distraction-free intense focus. Phone away, notifications off. This is where real output happens."},
+  {n:"Listen to 1 Educational Podcast/Week",cat:"Mental Growth",badge:"habit",desc:"Passive learning during commute or exercise. Compound learning without extra time investment."},
+  {n:"Write for 15 Minutes Daily",cat:"Mental Growth",badge:"habit",desc:"Clarifies thinking, builds communication skill. Writing is thinking made visible."},
+  {n:"Review Your Goals Weekly (Sunday)",cat:"Mental Growth",badge:"discipline",desc:"Weekly review reconnects you to your 'why'. Adjust tactics without losing strategic direction."},
+  {n:"Digital Detox 1 Hour Before Sleep",cat:"Mental Growth",badge:"discipline",desc:"Blue light suppresses melatonin. Phone-free wind-down dramatically improves sleep quality."},
+  {n:"Practice Visualization 5 min Daily",cat:"Mental Growth",badge:"habit",desc:"Elite athletes use visualization. Your brain responds to vivid mental rehearsal as real experience."},
+  // FINANCIAL
+  {n:"Track Every Expense Daily",cat:"Financial",badge:"discipline",desc:"Financial awareness is the foundation of wealth. What you track, you can control and improve."},
+  {n:"Save 20% of Every Income",cat:"Financial",badge:"discipline",desc:"Pay yourself first. Automate savings before spending. 20% savings rate builds wealth reliably."},
+  {n:"Read 1 Financial Article/Week",cat:"Financial",badge:"habit",desc:"Continuous financial education reduces costly mistakes and opens opportunities."},
+  {n:"Invest in Index Fund Monthly",cat:"Financial",badge:"discipline",desc:"Dollar-cost averaging in index funds outperforms 90% of active fund managers over 10+ years."},
+  {n:"Review Budget Every Month",cat:"Financial",badge:"discipline",desc:"Monthly budget review catches leaks, realigns spending with values, tracks net worth trajectory."},
+  // SOCIAL/RELATIONSHIPS
+  {n:"Call Parents / Family Daily",cat:"Relationships",badge:"habit",desc:"Investment in core relationships. Strong family bonds are consistently linked to happiness and longevity."},
+  {n:"Give a Genuine Compliment Daily",cat:"Relationships",badge:"habit",desc:"Trains your mind to see good in others. Builds social capital and makes you memorable."},
+  {n:"Weekly Friend/Mentor Check-in",cat:"Relationships",badge:"habit",desc:"Strong network = opportunities, support, and accountability. Relationships compound like interest."},
+  {n:"Help Someone Without Expectation",cat:"Relationships",badge:"habit",desc:"Generosity mindset builds reputation, reciprocity, and deep satisfaction. Givers gain long term."},
+  // SLEEP
+  {n:"Sleep 7-8 Hours Every Night",cat:"Sleep",badge:"discipline",desc:"Sleep is the #1 performance enhancer. Memory consolidation, hormone reset, and immune repair all happen during sleep."},
+  {n:"Same Bed/Wake Time Every Day",cat:"Sleep",badge:"discipline",desc:"Sleep consistency matters as much as duration. Irregular sleep disrupts circadian rhythm severely."},
+  {n:"No Caffeine After 2 PM",cat:"Sleep",badge:"discipline",desc:"Caffeine's half-life is 5-6 hours. Late caffeine keeps adenosine blocked, destroying deep sleep."},
+  {n:"Cold Shower Before Bed",cat:"Sleep",badge:"habit",desc:"Cold exposure triggers body temperature drop post-shower, the signal the body uses to initiate sleep."},
+  {n:"Dark and Cool Bedroom",cat:"Sleep",badge:"discipline",desc:"18-20°C is optimal sleep temperature. Darkness triggers melatonin. Invest in sleep environment."},
+  // MINDSET
+  {n:"Embrace Discomfort Daily",cat:"Mindset",badge:"discipline",desc:"Do one uncomfortable thing daily. Cold showers, hard conversations, new skills. Discomfort = growth."},
+  {n:"Avoid Complaining for 24 Hours",cat:"Mindset",badge:"discipline",desc:"Complaint ban builds mental toughness and forces solution-focus. Elite mindset challenge."},
+  {n:"Reflect on Failures Without Judgment",cat:"Mindset",badge:"habit",desc:"Failure analysis without self-blame extracts lessons. Every failure is data, not identity."},
+  {n:"Practice Delayed Gratification",cat:"Mindset",badge:"discipline",desc:"Marshmallow test principle: ability to delay reward is the #1 predictor of life success."},
+  {n:"State Your Identity Daily",cat:"Mindset",badge:"habit",desc:"'I am a disciplined, healthy, growing person.' Identity-based habits create lasting behavior change."},
+];
+
+// Nutrition data by age group
+const AGE_GROUPS = [
+  {label:"10–15 yrs", cal:2000, pro:52, carb:260, fat:65, water:2.0, note:"Growth phase: prioritize calcium (dairy, ragi), iron, zinc for development. Active play is essential."},
+  {label:"15–20 yrs", cal:2400, pro:65, carb:310, fat:80, water:2.5, note:"Peak growth and hormonal surge. Protein critical for muscle and bone density. Limit junk food impact on skin."},
+  {label:"20–25 yrs", cal:2200, pro:75, carb:270, fat:73, water:3.0, note:"Peak physical prime. Optimize protein intake, start building strength base. Foundation for lifetime health."},
+  {label:"25–30 yrs", cal:2100, pro:80, carb:250, fat:70, water:3.0, note:"Career and life acceleration. Maintain muscle, watch creeping weight. Stress management crucial."},
+  {label:"30–35 yrs", cal:2000, pro:85, carb:235, fat:67, water:2.8, note:"Metabolism slows 1-2%/decade. Increase protein to preserve muscle. Add fiber for gut health."},
+  {label:"35–40 yrs", cal:1900, pro:88, carb:220, fat:63, water:2.7, note:"Hormonal changes begin. Prioritize omega-3s, vitamin D, antioxidants. Strength training is non-negotiable."},
+  {label:"40–45 yrs", cal:1800, pro:90, carb:200, fat:60, water:2.5, note:"Muscle loss accelerates. High protein essential. Reduce simple carbs, increase fiber and fermented foods."},
+];
+
+// Foods per age group (curated recommendations)
+const AGE_FOODS = [
+  // 10-15
+  [{n:"Ragi Mudde",cal:220,pro:6,carb:44,fat:2,type:"fiber",note:"Calcium for bone development"},
+   {n:"Milk (Full Fat)",cal:150,pro:8,carb:12,fat:8,type:"balanced",note:"Best bone-building food"},
+   {n:"Egg (Boiled)",cal:155,pro:13,carb:1.1,fat:11,type:"protein",note:"Complete protein for growth"},
+   {n:"Banana",cal:90,pro:1.1,carb:23,fat:0.3,type:"carb",note:"Potassium + quick energy for school"},
+   {n:"Chana Dal",cal:180,pro:11,carb:28,fat:3,type:"protein",note:"Plant protein + iron combo"},
+   {n:"Palak (Spinach)",cal:55,pro:5,carb:5,fat:1.5,type:"fiber",note:"Iron prevents anaemia in teens"},
+   {n:"Doi (Yogurt)",cal:100,pro:8,carb:11,fat:3.5,type:"balanced",note:"Probiotics + calcium"},
+   {n:"Idli with Sambar",cal:220,pro:9,carb:38,fat:4,type:"balanced",note:"Fermented breakfast for gut health"},
+   {n:"Mung Bean Soup",cal:170,pro:12,carb:28,fat:2,type:"protein",note:"Easily digestible protein"},
+   {n:"Sweet Potato",cal:130,pro:2,carb:30,fat:0.5,type:"carb",note:"Beta-carotene for vision health"}],
+  // 15-20
+  [{n:"Chicken Breast (Grilled)",cal:165,pro:31,carb:0,fat:3.6,type:"protein",note:"Lean protein for muscle building"},
+   {n:"Brown Rice",cal:216,pro:5,carb:45,fat:1.8,type:"carb",note:"Sustained energy for active teens"},
+   {n:"Egg White Omelette",cal:70,pro:15,carb:1,fat:0.5,type:"protein",note:"Pure protein, hormone support"},
+   {n:"Dal Makhani",cal:320,pro:13,carb:38,fat:14,type:"balanced",note:"Iron + protein for teenage boys"},
+   {n:"Sprouts Salad",cal:120,pro:9,carb:18,fat:1.5,type:"fiber",note:"Enzymes + live nutrition"},
+   {n:"Paneer Tikka",cal:300,pro:18,carb:8,fat:22,type:"protein",note:"Calcium + protein for bones"},
+   {n:"Banana Smoothie",cal:200,pro:7,carb:36,fat:3,type:"carb",note:"Post-workout recovery fuel"},
+   {n:"Oats Porridge",cal:150,pro:5,carb:27,fat:3,type:"fiber",note:"Beta-glucan for cholesterol"},
+   {n:"Fish Curry (Hilsa)",cal:320,pro:28,carb:5,fat:18,type:"protein",note:"Omega-3 for brain development"},
+   {n:"Amla Juice",cal:45,pro:0.9,carb:10,fat:0.6,type:"fiber",note:"Vitamin C immune boost"}],
+  // 20-25
+  [{n:"Chicken Breast",cal:165,pro:31,carb:0,fat:3.6,type:"protein",note:"1g/lb bodyweight target"},
+   {n:"Egg (Whole)",cal:155,pro:13,carb:1.1,fat:11,type:"protein",note:"Choline for brain function"},
+   {n:"Salmon / Hilsa",cal:320,pro:28,carb:5,fat:18,type:"protein",note:"Omega-3 for muscle recovery"},
+   {n:"Quinoa",cal:220,pro:8,carb:39,fat:3.5,type:"balanced",note:"Complete protein grain"},
+   {n:"Sweet Potato",cal:130,pro:2,carb:30,fat:0.5,type:"carb",note:"Post-workout carb replenishment"},
+   {n:"Greek-style Doi",cal:130,pro:17,carb:8,fat:4,type:"protein",note:"Casein protein – slow release"},
+   {n:"Palak Paneer",cal:280,pro:14,carb:12,fat:18,type:"balanced",note:"Iron + calcium + protein combo"},
+   {n:"Lentil Soup",cal:180,pro:11,carb:28,fat:3,type:"fiber",note:"Fiber for gut microbiome"},
+   {n:"Mixed Nuts (30g)",cal:180,pro:5,carb:8,fat:16,type:"fat",note:"Healthy fats + Vitamin E"},
+   {n:"Tandoori Chicken",cal:280,pro:38,carb:4,fat:12,type:"protein",note:"Highest protein meal option"}],
+  // 25-30
+  [{n:"Grilled Chicken",cal:165,pro:31,carb:0,fat:3.6,type:"protein",note:"Maintain muscle with moderate calories"},
+   {n:"Whole Egg + Whites",cal:180,pro:18,carb:1,fat:11,type:"protein",note:"Optimal anabolic window"},
+   {n:"Rajma Chawal",cal:380,pro:14,carb:60,fat:8,type:"balanced",note:"Balanced complete protein meal"},
+   {n:"Vegetable Dal",cal:180,pro:11,carb:28,fat:3,type:"fiber",note:"Fiber prevents weight gain"},
+   {n:"Fatty Fish",cal:320,pro:28,carb:5,fat:18,type:"protein",note:"Omega-3 reduces inflammation"},
+   {n:"Avocado (half)",cal:120,pro:1.5,carb:6,fat:11,type:"fat",note:"Monounsaturated fats for hormones"},
+   {n:"Millet (Bajra) Roti",cal:180,pro:5,carb:32,fat:4,type:"carb",note:"Complex carbs for energy stability"},
+   {n:"Chicken Salad",cal:220,pro:28,carb:8,fat:8,type:"protein",note:"Low cal high protein lunch"},
+   {n:"Turmeric Milk",cal:120,pro:6,carb:14,fat:5,type:"balanced",note:"Curcumin anti-inflammatory"},
+   {n:"Chana Masala",cal:240,pro:13,carb:38,fat:6,type:"fiber",note:"Chickpea fiber controls hunger"}],
+  // 30-35
+  [{n:"Salmon Curry",cal:300,pro:27,carb:6,fat:18,type:"protein",note:"Omega-3 counteracts metabolic slowdown"},
+   {n:"Chicken Soup",cal:150,pro:20,carb:8,fat:4,type:"protein",note:"Light, digestible high protein"},
+   {n:"Moong Dal Cheela",cal:160,pro:10,carb:22,fat:4,type:"protein",note:"Low fat high protein breakfast"},
+   {n:"Quinoa Khichdi",cal:250,pro:10,carb:42,fat:5,type:"balanced",note:"Complete amino acids"},
+   {n:"Bitter Gourd",cal:45,pro:1.5,carb:6,fat:2,type:"fiber",note:"Controls blood sugar naturally"},
+   {n:"Walnut (30g)",cal:196,pro:4.6,carb:4,fat:19,type:"fat",note:"Best omega-3 nut for brain"},
+   {n:"Curd Rice",cal:200,pro:8,carb:32,fat:5,type:"balanced",note:"Probiotic cooling meal"},
+   {n:"Sprouts Bhel",cal:130,pro:9,carb:20,fat:1.5,type:"fiber",note:"Low cal nutritious snack"},
+   {n:"Green Tea",cal:2,pro:0,carb:0,fat:0,type:"fiber",note:"Antioxidant metabolism booster"},
+   {n:"Egg Bhurji (no yolk)",cal:100,pro:14,carb:2,fat:4,type:"protein",note:"Lean protein breakfast option"}],
+  // 35-40
+  [{n:"Omega-3 Rich Fish",cal:320,pro:28,carb:5,fat:18,type:"protein",note:"Essential for heart health now"},
+   {n:"Lentil Stew (Tarka Dal)",cal:200,pro:11,carb:30,fat:7,type:"fiber",note:"Fiber for cholesterol management"},
+   {n:"Egg + Spinach Omelette",cal:230,pro:18,carb:4,fat:15,type:"protein",note:"Iron + protein breakfast"},
+   {n:"Ragi Porridge",cal:220,pro:6,carb:44,fat:2,type:"fiber",note:"Calcium for bone density"},
+   {n:"Turmeric Chicken",cal:280,pro:34,carb:4,fat:14,type:"protein",note:"Anti-inflammatory spiced protein"},
+   {n:"Mixed Seeds (Flax+Chia)",cal:160,pro:7,carb:10,fat:12,type:"fat",note:"Omega-3 + lignans for hormones"},
+   {n:"Beetroot Salad",cal:70,pro:2,carb:13,fat:0.5,type:"fiber",note:"Nitrates improve circulation"},
+   {n:"Chicken Bone Broth",cal:80,pro:12,carb:4,fat:2,type:"protein",note:"Collagen for joints and skin"},
+   {n:"Amla + Aloe Juice",cal:50,pro:0.5,carb:11,fat:0.2,type:"fiber",note:"Vitamin C + gut healing"},
+   {n:"Soy Chunks Curry",cal:240,pro:22,carb:20,fat:6,type:"protein",note:"Plant protein hormone balance"}],
+  // 40-45
+  [{n:"Fatty Fish (daily)",cal:320,pro:28,carb:5,fat:18,type:"protein",note:"Omega-3 critical for heart and brain"},
+   {n:"Egg (whole daily)",cal:155,pro:13,carb:1.1,fat:11,type:"protein",note:"Choline prevents cognitive decline"},
+   {n:"Crucifer Vegetables",cal:55,pro:4,carb:8,fat:0.5,type:"fiber",note:"Broccoli, cauliflower – cancer protection"},
+   {n:"Bone Broth",cal:80,pro:12,carb:4,fat:2,type:"protein",note:"Collagen for joint and skin health"},
+   {n:"Fermented Foods",cal:100,pro:8,carb:11,fat:3.5,type:"balanced",note:"Gut health = immunity + mental health"},
+   {n:"Walnuts + Almonds",cal:200,pro:6,carb:6,fat:18,type:"fat",note:"Brain-protective healthy fats"},
+   {n:"Paneer (Low fat)",cal:200,pro:18,carb:4,fat:12,type:"protein",note:"Calcium + protein for bone maintenance"},
+   {n:"Bitter Gourd Juice",cal:30,pro:1,carb:5,fat:0.3,type:"fiber",note:"Anti-diabetic, blood sugar control"},
+   {n:"Turmeric + Ginger Tea",cal:20,pro:0.3,carb:4,fat:0.2,type:"fiber",note:"Anti-inflammatory, joint protection"},
+   {n:"Millet Bowl (mixed)",cal:260,pro:9,carb:42,fat:7,type:"balanced",note:"Magnesium, B vitamins, low glycemic"}],
+];
+
+const WORKOUTS = [
+  // Beginner
+  [{name:"Push-ups",detail:"Start on knees if needed. 3 sets. Builds chest, shoulder, and tricep foundation.",sets:"3 sets",reps:"10-15 reps",rest:"60s rest",cal:"~40 cal"},
+   {name:"Bodyweight Squats",detail:"Feet shoulder-width. Drive hips back. 3 sets. Core compound movement.",sets:"3 sets",reps:"15-20 reps",rest:"60s rest",cal:"~50 cal"},
+   {name:"Plank Hold",detail:"Straight body, core braced. Build to 60 seconds. Foundation of all core work.",sets:"3 sets",reps:"20-30 sec",rest:"45s rest",cal:"~20 cal"},
+   {name:"Walking Lunges",detail:"Step forward, knee to 90°. Alternating legs. Great glute and quad builder.",sets:"2 sets",reps:"10 each leg",rest:"60s rest",cal:"~35 cal"},
+   {name:"Glute Bridges",detail:"Lie on back, drive hips up, squeeze at top. Hip strength and lower back health.",sets:"3 sets",reps:"15-20 reps",rest:"45s rest",cal:"~25 cal"},
+   {name:"Incline Push-ups",detail:"Hands on elevated surface. Easier variation. Shoulder-friendly progression.",sets:"3 sets",reps:"12-15 reps",rest:"60s rest",cal:"~30 cal"},
+   {name:"Jumping Jacks (warmup)",detail:"Full body warmup. 2 minutes to elevate heart rate before any session.",sets:"1 set",reps:"2 minutes",rest:"30s rest",cal:"~20 cal"},
+   {name:"Mountain Climbers",detail:"Plank position, drive knees to chest alternately. Cardio + core combo.",sets:"3 sets",reps:"20 sec",rest:"30s rest",cal:"~30 cal"}],
+  // Intermediate
+  [{name:"Pull-ups / Chin-ups",detail:"King of upper body exercises. Full dead hang to chin above bar. Use assisted band if needed.",sets:"4 sets",reps:"6-10 reps",rest:"90s rest",cal:"~60 cal"},
+   {name:"Dips (Tricep/Chest)",detail:"Two chairs or parallel bars. Full range of motion. Compound push strength.",sets:"3 sets",reps:"10-15 reps",rest:"75s rest",cal:"~50 cal"},
+   {name:"Bulgarian Split Squat",detail:"Rear foot elevated. Single leg squat. Best leg exercise outside gym.",sets:"3 sets",reps:"10 each leg",rest:"75s rest",cal:"~65 cal"},
+   {name:"Pike Push-up",detail:"Inverted V position, lower head to ground. Shoulder press without weights.",sets:"3 sets",reps:"10-12 reps",rest:"60s rest",cal:"~40 cal"},
+   {name:"L-Sit Hold",detail:"Legs parallel to ground in support. Core compression strength. Work toward 5 sec.",sets:"3 sets",reps:"5-10 sec",rest:"60s rest",cal:"~25 cal"},
+   {name:"Archer Push-ups",detail:"Wide push-up shifting weight to one arm. Progression to one-arm push-up.",sets:"3 sets",reps:"8 each side",rest:"90s rest",cal:"~55 cal"},
+   {name:"Hollow Body Hold",detail:"Lie flat, lift legs and shoulders, curve spine hollow. Gymnastics core fundamental.",sets:"3 sets",reps:"20-30 sec",rest:"45s rest",cal:"~20 cal"},
+   {name:"Jump Squats",detail:"Add explosive power to squat. Land softly. Power development + calorie burn.",sets:"4 sets",reps:"15 reps",rest:"60s rest",cal:"~70 cal"}],
+  // Advanced
+  [{name:"One-Arm Push-up Progression",detail:"Hardest push pattern. Builds incredible unilateral strength. Start with 45° incline.",sets:"4 sets",reps:"5 each arm",rest:"2 min rest",cal:"~80 cal"},
+   {name:"Muscle-Up",detail:"Pull-up to dip transition above bar. Elite upper body strength demonstration.",sets:"3 sets",reps:"3-5 reps",rest:"2 min rest",cal:"~70 cal"},
+   {name:"Pistol Squat",detail:"One-leg full squat. Ultimate lower body control, balance, and strength test.",sets:"4 sets",reps:"5 each leg",rest:"90s rest",cal:"~90 cal"},
+   {name:"Handstand Push-up",detail:"Inverted vertical press. Shoulder + core strength combination. Use wall support.",sets:"3 sets",reps:"5-8 reps",rest:"2 min rest",cal:"~75 cal"},
+   {name:"Front Lever",detail:"Horizontal hang with straight body. Elite back and core strength hold.",sets:"3 sets",reps:"5-8 sec hold",rest:"2 min rest",cal:"~40 cal"},
+   {name:"Human Flag Progression",detail:"Sideways horizontal hold on vertical pole. Shoulder power and lateral core.",sets:"3 sets",reps:"5 sec holds",rest:"2 min rest",cal:"~50 cal"},
+   {name:"Dragon Flag",detail:"Bruce Lee's signature. Lie on bench, keep body rigid, lower to horizontal. Brutal core.",sets:"3 sets",reps:"5-8 reps",rest:"90s rest",cal:"~60 cal"},
+   {name:"Back Lever",detail:"Below bar horizontal hold. Gymnastic shoulder and back mobility.",sets:"3 sets",reps:"5-8 sec",rest:"90s rest",cal:"~45 cal"}],
+  // Cardio
+  [{name:"Interval Running (HIIT)",detail:"30s sprint / 90s jog. 8 rounds. Burns fat for 24 hours post-workout (EPOC effect).",sets:"8 rounds",reps:"30s on/90s off",rest:"Continuous",cal:"~300 cal"},
+   {name:"Jump Rope",detail:"Double unders build coordination. 10 min = 100 cal. Bone density builder.",sets:"5 sets",reps:"2 min each",rest:"30s rest",cal:"~150 cal"},
+   {name:"Stair Climbing",detail:"High-intensity low-impact. Glute, quad, and cardiovascular trainer. 20 min continuous.",sets:"Continuous",reps:"20 minutes",rest:"None",cal:"~180 cal"},
+   {name:"Burpees",detail:"Full body explosive movement. Most efficient calorie burner per unit time.",sets:"5 sets",reps:"20 reps",rest:"60s rest",cal:"~200 cal"},
+   {name:"Cycling (Moderate)",detail:"45-60 min outdoor or stationary. Zone 2 fat burning. Joint-friendly cardio.",sets:"1 session",reps:"45 min",rest:"None",cal:"~350 cal"},
+   {name:"Swimming Laps",detail:"Full body, zero impact. 30 min burns 300-400 cal. Best all-round cardio.",sets:"1 session",reps:"30 min",rest:"Between sets",cal:"~350 cal"},
+   {name:"Shadow Boxing",detail:"3 min rounds like a boxer. Cardio + coordination + stress relief.",sets:"6 rounds",reps:"3 min each",rest:"60s rest",cal:"~250 cal"},
+   {name:"Power Walking (Incline)",detail:"6% incline at 5km/h. Burns same as running at 8km/h. Joint-friendly alternative.",sets:"1 session",reps:"40 min",rest:"None",cal:"~250 cal"}],
+  // Yoga
+  [{name:"Sun Salutation (Surya Namaskar)",detail:"12-pose flow sequence. Complete body stretch, strength, and breath synchronization.",sets:"5 rounds",reps:"Full flow",rest:"30s between",cal:"~80 cal"},
+   {name:"Warrior I & II Sequence",detail:"Hip flexor stretch, quad strength, chest opener. Builds lower body stability.",sets:"3 holds",reps:"45 sec each side",rest:"30s rest",cal:"~40 cal"},
+   {name:"Downward Dog",detail:"Full body stretch: hamstrings, calves, shoulders, back. Best reset pose.",sets:"5 holds",reps:"30 sec hold",rest:"20s rest",cal:"~20 cal"},
+   {name:"Pigeon Pose",detail:"Deep hip flexor release. Essential for athletes and desk workers.",sets:"2 sets",reps:"60 sec each hip",rest:"30s rest",cal:"~15 cal"},
+   {name:"Seated Forward Fold",detail:"Hamstring and lower back stretch. Calms nervous system. End-of-day release.",sets:"3 holds",reps:"45 sec hold",rest:"20s rest",cal:"~10 cal"},
+   {name:"Bridge Pose",detail:"Glute activation + spine extension. Counteracts sitting posture damage.",sets:"3 sets",reps:"30 sec hold",rest:"30s rest",cal:"~20 cal"},
+   {name:"Child's Pose + Breathwork",detail:"Full body release. 4-7-8 breathing. Activates parasympathetic nervous system.",sets:"1 set",reps:"3-5 minutes",rest:"None",cal:"~10 cal"},
+   {name:"Twisted Chair Pose",detail:"Spinal rotation + quad strength. Detoxifying twist for spine and organs.",sets:"3 holds",reps:"30 sec each side",rest:"20s rest",cal:"~25 cal"}],
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let tasks = JSON.parse(localStorage.getItem('hc_tasks')||'[]');
+let water = parseInt(localStorage.getItem('hc_water')||'0');
+let workoutLog = JSON.parse(localStorage.getItem('hc_workouts')||'[]');
+let nutLog = JSON.parse(localStorage.getItem('hc_nutrition')||'[]');
+let currentAge = 2;
+let currentWorkoutPlan = 0;
+
+// ============================================================
+// CLOCK
+// ============================================================
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-BD',{hour12:false});
+  document.getElementById('dateStr').textContent = now.toLocaleDateString('en-BD',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+}
+setInterval(updateClock,1000); updateClock();
+
+// ============================================================
+// NAV
+// ============================================================
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(id==='history') renderHistory();
+  if(id==='nutrition') renderNutrition();
+}
+
+// ============================================================
+// SECTION 1: DAILY TRACKER
+// ============================================================
+function renderWater(){
+  const t = document.getElementById('waterTracker');
+  t.innerHTML='';
+  for(let i=0;i<8;i++){
+    const d = document.createElement('div');
+    d.className='water-cup'+(i<water?' filled':'');
+    d.innerHTML=`<svg viewBox="0 0 24 24" fill="none"><path d="M5 8h14l-1.5 10a2 2 0 01-2 1.5h-7a2 2 0 01-2-1.5L5 8z" fill="${i<water?'rgba(100,180,255,0.6)':'transparent'}" stroke="#64B4FF" stroke-width="1.5"/><path d="M3 8h18" stroke="#64B4FF" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+    d.onclick=()=>toggleWater(i);
+    t.appendChild(d);
+  }
+  document.getElementById('waterCount').textContent=water+'/8';
+}
+function toggleWater(i){
+  water = (i<water)?i:(i+1);
+  localStorage.setItem('hc_water',water);
+  renderWater();
+}
+
+function addTask(){
+  const inp = document.getElementById('taskInput');
+  const pri = document.getElementById('taskPriority').value;
+  const text = inp.value.trim();
+  if(!text) return;
+  tasks.unshift({id:Date.now(),text,priority:pri,done:false,time:new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})});
+  inp.value='';
+  saveTasks();
+  renderTasks();
+  showToast('Task added to mission list!');
+}
+
+function toggleTask(id){
+  const t = tasks.find(t=>t.id===id);
+  if(t){ t.done=!t.done; saveTasks(); renderTasks(); if(t.done) showToast('Mission accomplished!'); }
+}
+
+function deleteTask(id){
+  tasks = tasks.filter(t=>t.id!==id);
+  saveTasks(); renderTasks();
+}
+
+function clearDone(){
+  tasks = tasks.filter(t=>!t.done);
+  saveTasks(); renderTasks();
+}
+
+function saveTasks(){
+  localStorage.setItem('hc_tasks',JSON.stringify(tasks));
+}
+
+function renderTasks(){
+  const list = document.getElementById('taskList');
+  const total = tasks.length;
+  const done = tasks.filter(t=>t.done).length;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-pct').textContent = total?Math.round(done/total*100)+'%':'0%';
+  const streak = parseInt(localStorage.getItem('hc_streak')||'0');
+  document.getElementById('stat-streak').textContent = streak+'🔥';
+  if(!tasks.length){
+    list.innerHTML='<div style="text-align:center;padding:30px;color:var(--text-dim);font-size:14px;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" style="margin:0 auto 12px;display:block;opacity:0.4"><rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>No tasks yet — add your first mission above</div>';
+    return;
+  }
+  list.innerHTML = tasks.map(t=>`
+    <div class="task-item${t.done?' done':''}" id="ti${t.id}">
+      <div class="task-check${t.done?' checked':''}" onclick="toggleTask(${t.id})">
+        ${t.done?`<svg viewBox="0 0 14 14" fill="none"><path d="M2 7L6 11L12 3" stroke="#001" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}
+      </div>
+      <span class="task-text">${t.text}</span>
+      <span class="task-priority priority-${t.priority}">${t.priority.toUpperCase()}</span>
+      <span class="task-time">${t.time}</span>
+      <button class="task-del" onclick="deleteTask(${t.id})">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// SECTION 2: DISCIPLINE
+// ============================================================
+function renderFoods(filter=''){
+  const list = document.getElementById('foodList');
+  const f = filter.toLowerCase();
+  const filtered = FOODS.filter(food=>food.n.toLowerCase().includes(f)||food.desc.toLowerCase().includes(f)||food.origin.toLowerCase().includes(f));
+  if(!filtered.length){
+    list.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-dim);font-size:13px;">No foods found</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(food=>`
+    <div class="disc-item" onclick="showFoodModal(${JSON.stringify(food).replace(/"/g,'&quot;')})">
+      <div style="flex:1">
+        <div class="disc-item-name">${food.n} <span style="font-size:10px;color:var(--text-dim);">(${food.origin})</span></div>
+        <div class="disc-item-meta">${food.cal} cal · ${food.pro}g protein · ${food.carb}g carbs</div>
+      </div>
+      <span class="disc-item-badge ${food.type==='veg'?'badge-veg':'badge-nonveg'}">${food.type==='veg'?'VEG':'NON-VEG'}</span>
+    </div>
+  `).join('');
+}
+
+function filterFoods(){
+  renderFoods(document.getElementById('foodSearch').value);
+}
+
+function renderHabits(filter=''){
+  const list = document.getElementById('habitList');
+  const f = filter.toLowerCase();
+  const filtered = HABITS.filter(h=>h.n.toLowerCase().includes(f)||h.cat.toLowerCase().includes(f)||h.desc.toLowerCase().includes(f));
+  list.innerHTML = filtered.map(h=>`
+    <div class="disc-item" onclick="showHabitModal(${JSON.stringify(h).replace(/"/g,'&quot;')})">
+      <div style="flex:1">
+        <div class="disc-item-name">${h.n}</div>
+        <div class="disc-item-meta">Category: ${h.cat}</div>
+      </div>
+      <span class="disc-item-badge ${h.badge==='discipline'?'badge-discipline':'badge-habit'}">${h.badge.toUpperCase()}</span>
+    </div>
+  `).join('');
+}
+
+function filterHabits(){
+  renderHabits(document.getElementById('habitSearch').value);
+}
+
+function showFoodModal(food){
+  document.getElementById('modalTitle').textContent = food.n;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+      <div style="background:rgba(255,107,26,0.1);border:1px solid rgba(255,107,26,0.3);border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-family:'Oxanium';font-size:24px;font-weight:700;color:var(--orange-light);">${food.cal}</div>
+        <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px;">CALORIES</div>
+      </div>
+      <div style="background:rgba(139,47,201,0.1);border:1px solid rgba(139,47,201,0.3);border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-family:'Oxanium';font-size:24px;font-weight:700;color:var(--purple-light);">${food.pro}g</div>
+        <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px;">PROTEIN</div>
+      </div>
+      <div style="background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.3);border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-family:'Oxanium';font-size:24px;font-weight:700;color:#FFD700;">${food.carb}g</div>
+        <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px;">CARBS</div>
+      </div>
+      <div style="background:rgba(68,255,136,0.1);border:1px solid rgba(68,255,136,0.3);border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-family:'Oxanium';font-size:24px;font-weight:700;color:#44FF88;">${food.fat}g</div>
+        <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px;">FAT</div>
+      </div>
+    </div>
+    <p style="line-height:1.7;color:var(--text);">${food.desc}</p>
+    <p style="margin-top:10px;font-size:12px;color:var(--text-dim);">Origin: <strong style="color:var(--orange-light);">${food.origin==='BD'?'Bangladeshi':'Indian'}</strong> · Type: <strong style="color:${food.type==='veg'?'#88EE88':'#FF9999'}">${food.type==='veg'?'Vegetarian':'Non-Vegetarian'}</strong></p>
+    <button onclick="logFood('${food.n}',${food.cal},${food.pro})" style="margin-top:14px;padding:10px 20px;background:linear-gradient(135deg,rgba(255,107,26,0.2),rgba(139,47,201,0.2));border:1px solid rgba(255,107,26,0.4);border-radius:10px;color:var(--text);font-family:'Rajdhani';font-size:13px;font-weight:600;cursor:pointer;width:100%;transition:all 0.2s;" onmouseover="this.style.opacity=0.8" onmouseout="this.style.opacity=1">
+      + Log This Food to Nutrition Tracker
+    </button>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function showHabitModal(h){
+  document.getElementById('modalTitle').textContent = h.n;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:flex;gap:10px;margin-bottom:14px;">
+      <span class="disc-item-badge ${h.badge==='discipline'?'badge-discipline':'badge-habit'}" style="padding:4px 12px;font-size:12px;">${h.badge.toUpperCase()}</span>
+      <span style="padding:4px 12px;background:rgba(255,107,26,0.1);border:1px solid rgba(255,107,26,0.3);border-radius:20px;font-size:12px;font-weight:600;color:var(--orange-light);">${h.cat}</span>
+    </div>
+    <p style="line-height:1.8;color:var(--text);font-size:14px;">${h.desc}</p>
+    <button onclick="addHabitToTasks('${h.n.replace(/'/g,"\\'")}');document.getElementById('modalOverlay').classList.remove('open')" style="margin-top:14px;padding:10px 20px;background:linear-gradient(135deg,rgba(255,107,26,0.2),rgba(139,47,201,0.2));border:1px solid rgba(255,107,26,0.4);border-radius:10px;color:var(--text);font-family:'Rajdhani';font-size:13px;font-weight:600;cursor:pointer;width:100%;">
+      + Add to Daily Task List
+    </button>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function addHabitToTasks(name){
+  tasks.unshift({id:Date.now(),text:name,priority:'med',done:false,time:new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})});
+  saveTasks(); renderTasks();
+  showToast('Habit added to Daily Tracker!');
+}
+
+function logFood(name,cal,pro){
+  nutLog.push({name,cal,pro,time:new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'}),date:new Date().toDateString()});
+  localStorage.setItem('hc_nutrition',JSON.stringify(nutLog));
+  document.getElementById('modalOverlay').classList.remove('open');
+  showToast('Food logged: '+name);
+}
+
+// ============================================================
+// SECTION 3: NUTRITION
+// ============================================================
+function setAge(idx){
+  currentAge = idx;
+  document.querySelectorAll('.age-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  renderNutrition();
+}
+
+function renderNutrition(){
+  const ag = AGE_GROUPS[currentAge];
+  const foods = AGE_FOODS[currentAge];
+  const macroColors = {cal:'#FF6B1A',pro:'#FF4444',carb:'#FFD700',fat:'#8B2FC9'};
+
+  let html = `
+    <div class="glass-card glass-card-orange" style="margin-bottom:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-family:'Bebas Neue';font-size:20px;letter-spacing:2px;color:var(--orange-light);">AGE GROUP: ${ag.label}</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:4px;max-width:600px;line-height:1.6;">${ag.note}</div>
+        </div>
+      </div>
+      <div class="nut-overview">
+        <div class="nut-card">
+          <div class="nut-card-val" style="color:#FF6B1A;">${ag.cal}</div>
+          <div class="nut-card-unit">kcal/day</div>
+          <div class="nut-card-lbl">CALORIES</div>
+          <div class="nut-bar"><div class="nut-bar-fill" style="width:${Math.min(100,ag.cal/25)}%;background:#FF6B1A;"></div></div>
+        </div>
+        <div class="nut-card">
+          <div class="nut-card-val" style="color:#FF4444;">${ag.pro}g</div>
+          <div class="nut-card-unit">grams/day</div>
+          <div class="nut-card-lbl">PROTEIN</div>
+          <div class="nut-bar"><div class="nut-bar-fill" style="width:${Math.min(100,ag.pro)}%;background:#FF4444;"></div></div>
+        </div>
+        <div class="nut-card">
+          <div class="nut-card-val" style="color:#FFD700;">${ag.carb}g</div>
+          <div class="nut-card-unit">grams/day</div>
+          <div class="nut-card-lbl">CARBOHYDRATE</div>
+          <div class="nut-bar"><div class="nut-bar-fill" style="width:${Math.min(100,ag.carb/3.5)}%;background:#FFD700;"></div></div>
+        </div>
+        <div class="nut-card">
+          <div class="nut-card-val" style="color:#B06FE8;">${ag.fat}g</div>
+          <div class="nut-card-unit">grams/day</div>
+          <div class="nut-card-lbl">FAT</div>
+          <div class="nut-bar"><div class="nut-bar-fill" style="width:${Math.min(100,ag.fat)}%;background:#8B2FC9;"></div></div>
+        </div>
+        <div class="nut-card">
+          <div class="nut-card-val" style="color:#64B4FF;">${ag.water}L</div>
+          <div class="nut-card-unit">liters/day</div>
+          <div class="nut-card-lbl">WATER</div>
+          <div class="nut-bar"><div class="nut-bar-fill" style="width:${ag.water/4*100}%;background:#64B4FF;"></div></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  html += `<div style="font-family:'Bebas Neue';font-size:18px;letter-spacing:2px;color:var(--orange-light);margin-bottom:12px;">RECOMMENDED FOODS FOR ${ag.label}</div>`;
+  html += '<div class="food-grid">';
+  foods.forEach(f=>{
+    html += `
+      <div class="food-card ${f.type}" onclick="showFoodModal(${JSON.stringify(f).replace(/"/g,'&quot;')})">
+        <div class="food-card-name">${f.n}</div>
+        <div class="food-card-macros">
+          <span class="macro-pill mp-cal">${f.cal} cal</span>
+          <span class="macro-pill mp-pro">${f.pro}g P</span>
+          <span class="macro-pill mp-carb">${f.carb}g C</span>
+          <span class="macro-pill mp-fat">${f.fat}g F</span>
+        </div>
+        <button class="food-card-btn" onclick="event.stopPropagation();logFood('${f.n}',${f.cal},${f.pro})">+ LOG THIS FOOD</button>
+      </div>
+    `;
+  });
+  html += '</div>';
+
+  // Today's log
+  const today = new Date().toDateString();
+  const todayLog = nutLog.filter(e=>e.date===today);
+  if(todayLog.length){
+    const totalCal = todayLog.reduce((s,e)=>s+e.cal,0);
+    const totalPro = todayLog.reduce((s,e)=>s+e.pro,0);
+    html += `
+      <div class="section-divider"><span>TODAY'S NUTRITION LOG</span></div>
+      <div class="glass-card glass-card-purple">
+        <div style="display:flex;gap:20px;margin-bottom:14px;flex-wrap:wrap;">
+          <div><span style="font-family:'Oxanium';font-size:22px;font-weight:700;color:var(--orange-light);">${totalCal}</span><span style="font-size:11px;color:var(--text-dim);margin-left:4px;">kcal logged</span></div>
+          <div><span style="font-family:'Oxanium';font-size:22px;font-weight:700;color:#FF4444;">${totalPro}g</span><span style="font-size:11px;color:var(--text-dim);margin-left:4px;">protein today</span></div>
+          <div style="margin-left:auto;"><span style="font-family:'Oxanium';font-size:22px;font-weight:700;color:${totalCal<ag.cal?'#44FF88':'#FF4444'};">${Math.round(totalCal/ag.cal*100)}%</span><span style="font-size:11px;color:var(--text-dim);margin-left:4px;">of daily target</span></div>
+        </div>
+        ${todayLog.map(e=>`<div style="display:flex;justify-content:space-between;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;margin-bottom:6px;font-size:13px;">
+          <span>${e.name}</span>
+          <span style="color:var(--orange-light);">${e.cal} cal</span>
+          <span style="color:#FF4444;">${e.pro}g P</span>
+          <span style="color:var(--text-dim);">${e.time}</span>
+        </div>`).join('')}
+      </div>
+    `;
+  }
+
+  document.getElementById('nutPanels').innerHTML = html;
+}
+
+// ============================================================
+// SECTION 4: WORKOUT
+// ============================================================
+function setWorkoutPlan(idx){
+  currentWorkoutPlan = idx;
+  document.querySelectorAll('.w-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  renderWorkoutPlan();
+}
+
+function renderWorkoutPlan(){
+  const plan = WORKOUTS[currentWorkoutPlan];
+  const names = ['Beginner','Intermediate','Advanced','Cardio','Yoga & Flexibility'];
+  const cont = document.getElementById('workoutPlanContainer');
+  cont.innerHTML = `<div class="workout-plan active" id="wp${currentWorkoutPlan}">
+    ${plan.map(ex=>`
+      <div class="ex-card">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-metrics">
+          <span class="ex-metric">${ex.sets}</span>
+          <span class="ex-metric">${ex.reps}</span>
+          <span class="ex-metric">${ex.rest}</span>
+          <span class="ex-metric" style="background:rgba(255,107,26,0.15);color:var(--orange-light);border-color:rgba(255,107,26,0.3);">${ex.cal}</span>
+        </div>
+        <button class="ex-log-btn" onclick="logWorkout('${ex.name.replace(/'/g,"\\'")}','${names[currentWorkoutPlan]}')">+ LOG WORKOUT</button>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+function logWorkout(name, plan){
+  workoutLog.push({name,plan,date:new Date().toDateString(),time:new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})});
+  localStorage.setItem('hc_workouts',JSON.stringify(workoutLog));
+  const total = workoutLog.length;
+  document.getElementById('totalWorkouts').textContent = total;
+  const streak = parseInt(localStorage.getItem('hc_streak')||'0')+1;
+  localStorage.setItem('hc_streak',streak);
+  document.getElementById('workoutStreak').textContent = streak;
+  document.getElementById('stat-streak').textContent = streak+'🔥';
+  showToast('Workout logged: '+name);
+}
+
+// ============================================================
+// SECTION 5: HISTORY
+// ============================================================
+function renderHistory(){
+  // Stat chips
+  const doneTasks = tasks.filter(t=>t.done).length;
+  const streak = parseInt(localStorage.getItem('hc_streak')||'0');
+  document.getElementById('hstat-tasks').textContent = doneTasks;
+  document.getElementById('hstat-workouts').textContent = workoutLog.length;
+  document.getElementById('hstat-foods').textContent = nutLog.length;
+  document.getElementById('hstat-streak').textContent = streak;
+
+  // Mini calendar
+  const now = new Date();
+  const m = now.getMonth(); const y = now.getFullYear();
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calTitle').textContent = `${months[m].toUpperCase()} ${y}`;
+  const firstDay = new Date(y,m,1).getDay();
+  const daysInMonth = new Date(y,m+1,0).getDate();
+  const days = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  let cal = '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">';
+  days.forEach(d=>{cal+=`<div style="text-align:center;font-size:10px;color:var(--text-dim);font-weight:600;padding:3px;">${d}</div>`;});
+  for(let i=0;i<firstDay;i++) cal+=`<div></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday = d===now.getDate();
+    const dateStr = new Date(y,m,d).toDateString();
+    const hasData = workoutLog.some(w=>w.date===dateStr) || nutLog.some(n=>n.date===dateStr);
+    cal += `<div class="cal-day ${hasData?'has-data':'empty'} ${isToday?'today':''}" title="${months[m]} ${d}">${d}</div>`;
+  }
+  cal += '</div>';
+  document.getElementById('miniCalendar').innerHTML = cal;
+
+  // History log — type labels with SVG icons, no emoji
+  const typeIcon = {
+    workout:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="2" y="10" width="4" height="4" rx="1" fill="#B06FE8"/><rect x="18" y="10" width="4" height="4" rx="1" fill="#B06FE8"/><rect x="6" y="8" width="3" height="8" rx="1.5" fill="#8B2FC9"/><rect x="15" y="8" width="3" height="8" rx="1.5" fill="#8B2FC9"/><rect x="9" y="6" width="6" height="12" rx="2" fill="none" stroke="#FF6B1A" stroke-width="2"/></svg>`,
+    nutrition:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#44FF88" stroke-width="2"/><path d="M8 12c0-2.2 1.8-4 4-4s4 1.8 4 4-1.8 4-4 4-4-1.8-4-4z" fill="#44FF88" opacity="0.5"/></svg>`,
+  };
+  const typeColor = { workout:'var(--purple-light)', nutrition:'#44FF88' };
+  const allEvents = [
+    ...workoutLog.map(w=>({date:w.date,desc:`${w.name} · ${w.plan}`,type:'workout',time:w.time})),
+    ...nutLog.map(n=>({date:n.date,desc:`${n.name} · ${n.cal} kcal`,type:'nutrition',time:n.time})),
+  ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,20);
+
+  const log = document.getElementById('historyLog');
+  if(!allEvents.length){
+    log.innerHTML='<div style="text-align:center;padding:24px;color:var(--text-dim);font-size:14px;">Start logging workouts and food to build your War Log.</div>';
+    return;
+  }
+  log.innerHTML = allEvents.map(e=>`
+    <div class="hist-entry">
+      <div style="display:flex;align-items:center;gap:6px;min-width:80px;">${typeIcon[e.type]}<span style="font-family:'Oxanium';font-size:11px;color:${typeColor[e.type]};font-weight:600;letter-spacing:1px;">${e.type.toUpperCase()}</span></div>
+      <div class="hist-desc" style="flex:1;">${e.desc}</div>
+      <div class="task-time">${e.time||''}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function closeModal(e){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderWater();
+renderTasks();
+renderFoods();
+renderHabits();
+renderWorkoutPlan();
+renderNutrition();
+
+const totalW = workoutLog.length;
+const streak = parseInt(localStorage.getItem('hc_streak')||'0');
+document.getElementById('totalWorkouts').textContent = totalW;
+document.getElementById('workoutStreak').textContent = streak;
+document.getElementById('stat-streak').textContent = streak+'🔥';
+</script>
+</body>
+</html>
